@@ -709,7 +709,7 @@ td:first-child{color:var(--muted);width:34%;white-space:nowrap}
 .dlhelp .btns{margin-top:6px}
 .dlhelp a.go,.dlhelp button{display:inline-block;text-decoration:none;padding:9px 14px;font-size:14px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:transparent;line-height:1.3;cursor:pointer}
 .dlhelp a.go{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
-#dlHelp .fallback{margin:12px 0 0;font-size:13px;color:var(--muted)}
+#dlHelp .fallback,#qHelp .fallback{margin:12px 0 0;font-size:13px;color:var(--muted)}
 #iabTop{margin:0 0 14px}
 details summary{cursor:pointer;color:var(--muted);font-size:14px}
 a{color:inherit}
@@ -737,6 +737,40 @@ a{color:inherit}
 #locMsg li b{color:var(--ink)}
 .disclaim{border-left:4px solid var(--gold);padding:8px 10px;margin:0 0 12px;font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--gold) 8%,transparent)}
 footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:var(--muted);text-align:center}
+select,textarea,input[type=email],input[type=tel]{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+textarea{min-height:96px;resize:vertical}
+.chk{display:flex;align-items:flex-start;gap:9px;color:var(--ink);font-size:14px;margin:12px 0 0;cursor:pointer}
+.chk input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--gold)}
+.quote-toggle{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;font-size:15px;font-weight:600}
+h2.qh{margin:0 0 4px;font-size:18px}
+h3.qs{margin:18px 0 0;font-size:14px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.qhead,.qline{display:grid;grid-template-columns:1fr 64px 84px 104px 92px 34px;gap:6px;align-items:center}
+.qhead{font-size:12px;color:var(--muted);margin-top:8px;padding:0 0 4px}
+.qline{border-top:1px solid var(--line);padding:7px 0}
+.qline input,.qline select{padding:8px 8px;font-size:15px}
+.qline .qamt{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.qline .qx{padding:6px 0;width:34px;background:transparent;border:1px solid var(--line);color:var(--muted);font-size:18px;line-height:1}
+.qcell label{display:none}
+@media (max-width:560px){
+ .qhead{display:none}
+ .qline{grid-template-columns:1fr 1fr 1fr 34px;row-gap:4px}
+ .qline .qd{grid-column:1/-1}
+ .qline .qamt{grid-column:1/4;text-align:left}
+ .qline .qx{grid-column:4;grid-row:1}
+ .qline .qd{grid-column:1/4;grid-row:1}
+ .qcell label{display:block;margin:0 0 2px;font-size:12px}
+}
+.qtotals{margin:10px 0 0 auto;max-width:280px;font-variant-numeric:tabular-nums}
+.qtotals div{display:flex;justify-content:space-between;padding:3px 0}
+.qtotals .grand{border-top:2px solid var(--ink);margin-top:4px;padding-top:6px;font-weight:700;font-size:17px}
+.qtax{max-width:140px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.kinds label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:14px;cursor:pointer}
+.kinds input{accent-color:var(--gold)}
+#fbStatus{margin:10px 0 0;font-size:14px}
+#fbStatus.ok{color:var(--ok)} #fbStatus.bad{color:var(--bad)}
+footer a{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -796,8 +830,59 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
     </div>
     <div class="dlhelp" id="dlHelp" hidden></div>
     <p class="note">Both PDFs stay fillable. Hazard rows are only marked Present when a map shows one; Clear is never pre-ticked. TFRs within 30 mi come from the FAA's public list at <a href="https://tfr.faa.gov/" target="_blank" rel="noopener">tfr.faa.gov</a>. NOTAMs are not checked here. This is a planning snapshot only: get LAANC authorization and an official TFR/NOTAM check from an FAA-approved app or 1800wxbrief.com before flight.</p>
+    <label class="chk quote-toggle"><input type="checkbox" id="qOn"> Build a price quote for this job</label>
   </div>
 
+  <div class="card" id="quote" hidden>
+    <h2 class="qh">Price quote</h2>
+    <p class="note">Pick a job type, then type in your own prices. Nothing is charged or sent from here. It makes a PDF you can send your customer.</p>
+    <label for="qType">Job type</label>
+    <select id="qType">
+      <option value="ag">Ag mapping and crop health</option>
+      <option value="inspect">Inspection</option>
+      <option value="media">Photo and video</option>
+      <option value="survey">Mapping and survey</option>
+      <option value="realestate">Real estate</option>
+      <option value="custom">Custom</option>
+    </select>
+    <h3 class="qs">Your business</h3>
+    <div class="row">
+      <div><label for="qBiz">Business name</label><input id="qBiz" type="text" autocomplete="organization"></div>
+      <div><label for="qMe">Your name</label><input id="qMe" type="text" autocomplete="name"></div>
+    </div>
+    <div class="row">
+      <div><label for="qPhone">Phone</label><input id="qPhone" type="tel" autocomplete="tel"></div>
+      <div><label for="qEmail">Email</label><input id="qEmail" type="email" autocomplete="email"></div>
+    </div>
+    <p class="note">Your business details stay on this device for your next quote. They are never sent anywhere.</p>
+    <h3 class="qs">Customer and job</h3>
+    <div class="row">
+      <div><label for="qCust">Customer name</label><input id="qCust" type="text"></div>
+      <div><label for="qCustCo">Company or farm (optional)</label><input id="qCustCo" type="text"></div>
+    </div>
+    <label for="qCustContact">Customer phone or email (optional)</label><input id="qCustContact" type="text">
+    <label for="qSite">Job site</label><input id="qSite" type="text">
+    <div class="row3">
+      <div><label for="qNo">Quote number</label><input id="qNo" type="text"></div>
+      <div><label for="qValid">Good until</label><input id="qValid" type="date"></div>
+      <div><label for="qJobDate">Flight date</label><input id="qJobDate" type="date"></div>
+    </div>
+    <h3 class="qs">Line items</h3>
+    <div class="qhead" aria-hidden="true"><span>Description</span><span>Qty</span><span>Unit</span><span>Price each</span><span style="text-align:right">Amount</span><span></span></div>
+    <div id="qLines"></div>
+    <div class="btns"><button type="button" class="ghost" id="qAdd">+ Add a line</button></div>
+    <div class="row" style="align-items:end">
+      <div><label for="qTax">Sales tax % (optional)</label><input id="qTax" class="qtax" type="number" min="0" max="25" step="0.001" inputmode="decimal" placeholder="0"></div>
+      <div class="qtotals" id="qTotals"></div>
+    </div>
+    <label for="qNotes">Notes and terms (optional)</label>
+    <textarea id="qNotes" placeholder="For example: what's included, how you deliver the data, payment terms, weather reschedules."></textarea>
+    <div class="btns">
+      <button type="button" class="primary" id="qPdf">Download quote PDF</button>
+      <button type="button" class="ghost" id="qClear">Clear prices</button>
+    </div>
+    <div class="dlhelp" id="qHelp" hidden></div>
+  </div>
   <div class="card">
     <details>
       <summary>Use my own blank sheets</summary>
@@ -807,8 +892,29 @@ footer{max-width:760px;margin:0 auto;padding:4px 16px 24px;font-size:12px;color:
       <div id="tplStatus" class="note"></div>
     </details>
   </div>
+  <div class="card" id="fbCard">
+    <details id="fbBox">
+      <summary>Report a problem or request a feature</summary>
+      <form id="fb" novalidate>
+        <label>What is it about?</label>
+        <div class="kinds">
+          <label><input type="radio" name="fbKind" value="problem" checked> Something isn't working</label>
+          <label><input type="radio" name="fbKind" value="feature"> Feature request</label>
+          <label><input type="radio" name="fbKind" value="other"> Other</label>
+        </div>
+        <label for="fbMsg">What happened, or what would you like added?</label>
+        <textarea id="fbMsg" maxlength="3000" required></textarea>
+        <label for="fbEmail">Your email (optional, only if you want a reply)</label>
+        <input id="fbEmail" type="email" autocomplete="email">
+        <label class="chk"><input type="checkbox" id="fbDiag" checked> Include my device, browser and current pin to help track down problems</label>
+        <div class="hp" aria-hidden="true"><label for="fbWeb">Leave this empty</label><input id="fbWeb" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="btns"><button type="submit" class="primary" id="fbSend">Send</button></div>
+        <p id="fbStatus" role="status"></p>
+      </form>
+    </details>
+  </div>
 </main>
-<footer>Free planning tool. Uses public FAA, NWS, NOAA and OpenStreetMap data. Hosted by Apex Vector LLC.</footer>
+<footer>Free planning tool. Uses public FAA, NWS, NOAA and OpenStreetMap data. Hosted by Apex Vector LLC. <a href="#fbCard" id="fbLink">Report a problem or request a feature</a></footer>
 
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -1853,7 +1959,7 @@ $('go').onclick = async () => {
   PinMap.set(p.lat, p.lon);
   const opts = { lat: p.lat, lon: p.lon, pilot: $('pic').value.trim(), missionId: $('mid').value.trim(), client: $('cli').value.trim(), flightDate: $('fdate').value || null, flightHour: +$('fhour').value || 10 };
   $('go').disabled = true; $('result').hidden = true;
-  const st = {}; Object.keys(LABELS).forEach((k) => { if (k !== 'metar' || !opts.flightDate) st[k] = 'wait'; }); setStatus(st);
+  const st = {}; Object.keys(LABELS).forEach((k) => { if (k !== 'metar' || !opts.flightDate) st[k] = 'wait'; }); setStatus(st); window.__lastChecks = st;
   try {
     const data = await SiteBrief.fetchAll(p, opts, (k, ok) => { st[k] = ok ? 'ok' : 'fail'; setStatus(st); });
     last = SiteBrief.buildBrief(data, opts);
@@ -1864,6 +1970,7 @@ $('go').onclick = async () => {
     showLaanc(last.laanc, p);
     pinToUrl(p, opts);
     $('result').hidden = false;
+    Quote.refresh();
   } catch (e) {
     $('status').textContent = 'Something went wrong: ' + e.message;
   }
@@ -1977,8 +2084,11 @@ async function download(kind) {
     isSS ? { page: last.page, mapLink: { url: last.mapUrl, field: 'SS_Coordinates', label: 'Map' }, overflow: { SS_OverheadUtilities_Notes: 'SS_OverheadUtilities_Notes_2', SS_VerticalObstacles_Notes: 'SS_VerticalObstacles_Notes_2', SS_Structures_Notes: 'SS_Structures_Notes_2', SS_People_Notes: 'SS_People_Notes_2', SS_InterferenceSources_Notes: 'SS_InterferenceSources_Notes_2', SS_NearbyAirports: 'SS_NearbyAirports_2' } } : {});
   if (r.missing.length) alert('These fields were not in the sheet you loaded, so they were skipped:\n' + r.missing.join(', '));
   const name = (isSS ? 'Site_Survey_' : 'Risk_Assessment_') + lastName + '.pdf';
-  const blob = new Blob([r.bytes], { type: 'application/pdf' });
-  const help = $('dlHelp');
+  await deliverPdf(r.bytes, name, $('dlHelp'));
+}
+// save a finished PDF: in-app browsers get help to open the real browser, iPhone home-screen apps get the share sheet
+async function deliverPdf(bytes, name, help) {
+  const blob = new Blob([bytes], { type: 'application/pdf' });
   if (IN_APP) {
     iabHelp(help, 'The download can\'t start inside ' + (IAB_NAME === 'this app' ? 'this app' : IAB_NAME) + '. Open this page in your phone\'s browser to save the PDF.');
     help.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2007,6 +2117,237 @@ for (const [id, key] of [['fSS', 'ss'], ['fFRA', 'fra']]) {
     $('tplStatus').textContent = 'Using ' + f.name + ' for the ' + (key === 'ss' ? 'Site Survey' : 'Risk Assessment') + '.';
   };
 }
+// ---- price quote: preset lines by job type, prices typed by the pilot; makes a PDF, charges nothing ----
+const Quote = (() => {
+  const UNITS = ['acre', 'hour', 'each', 'flat', 'day', 'mile'];
+  const PRESETS = {
+    ag: [['Field mapping flight', 'acre'], ['Crop health map (NDVI / NDRE)', 'acre'], ['Data processing and report', 'flat'], ['Travel / mobilization', 'flat']],
+    inspect: [['Roof or structure inspection flight', 'each'], ['Additional structure', 'each'], ['Photo report with findings', 'flat'], ['Travel / mobilization', 'flat']],
+    media: [['Aerial photography', 'hour'], ['Aerial 4K video', 'hour'], ['Photo and video editing', 'hour'], ['Travel / mobilization', 'flat']],
+    survey: [['Orthomosaic map', 'acre'], ['3D model / point cloud', 'flat'], ['Stockpile volume measurement', 'each'], ['Ground control points', 'each'], ['Travel / mobilization', 'flat']],
+    realestate: [['Aerial photo package', 'flat'], ['Aerial video tour', 'flat'], ['Additional edited photos', 'each'], ['Travel / mobilization', 'flat']],
+    custom: [['', 'each']]
+  };
+  const KEEP = ['qBiz', 'qMe', 'qPhone', 'qEmail'];
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const money = (n) => (isFinite(n) ? n : 0).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  const num = (v) => { const n = parseFloat(String(v).replace(/[$,\s]/g, '')); return isFinite(n) ? n : 0; };
+  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  let started = false, seq = 0;
+
+  function lineHtml(id) {
+    return '<input class="qd" type="text" aria-label="Description" placeholder="Description">' +
+      '<div class="qcell"><label for="qq' + id + '">Qty</label><input id="qq' + id + '" class="qq" type="number" min="0" step="any" inputmode="decimal" value="1"></div>' +
+      '<div class="qcell"><label for="qu' + id + '">Unit</label><select id="qu' + id + '" class="qu">' + UNITS.map((u) => '<option>' + u + '</option>').join('') + '</select></div>' +
+      '<div class="qcell"><label for="qp' + id + '">Price each</label><input id="qp' + id + '" class="qp" type="text" inputmode="decimal" placeholder="$0.00"></div>' +
+      '<div class="qamt">$0.00</div><button type="button" class="qx" aria-label="Remove line" title="Remove line">&times;</button>';
+  }
+  function addLine(desc, unit, preset) {
+    const el = document.createElement('div');
+    el.className = 'qline'; el.innerHTML = lineHtml(++seq);
+    el.querySelector('.qd').value = desc || '';
+    el.querySelector('.qu').value = unit || 'each';
+    if (preset) el.dataset.preset = desc;
+    el.querySelector('.qx').onclick = () => { el.remove(); totals(); };
+    el.addEventListener('input', () => { if (el.dataset.preset && (el.querySelector('.qp').value || el.querySelector('.qd').value !== el.dataset.preset)) delete el.dataset.preset; totals(); });
+    el.addEventListener('change', totals);
+    $('qLines').appendChild(el);
+    return el;
+  }
+  function lines() {
+    return [...$('qLines').querySelectorAll('.qline')].map((el) => {
+      const qty = num(el.querySelector('.qq').value), price = num(el.querySelector('.qp').value);
+      return { el, desc: el.querySelector('.qd').value.trim(), qty, unit: el.querySelector('.qu').value, price, hasPrice: el.querySelector('.qp').value.trim() !== '', amt: Math.round(qty * price * 100) / 100 };
+    });
+  }
+  function totals() {
+    const ls = lines(); let sub = 0;
+    ls.forEach((l) => { sub += l.amt; l.el.querySelector('.qamt').textContent = money(l.amt); });
+    const rate = num($('qTax').value), tax = Math.round(sub * rate) / 100;
+    $('qTotals').innerHTML = '<div><span>Subtotal</span><span>' + money(sub) + '</span></div>' +
+      (rate ? '<div><span>Sales tax (' + rate + '%)</span><span>' + money(tax) + '</span></div>' : '') +
+      '<div class="grand"><span>Total</span><span>' + money(sub + tax) + '</span></div>';
+    return { ls, sub, rate, tax, total: sub + tax };
+  }
+  // switching job type swaps only preset lines nobody touched; anything typed stays
+  function loadType(t) {
+    $('qLines').querySelectorAll('.qline[data-preset]').forEach((el) => el.remove());
+    const kept = $('qLines').children.length;
+    (PRESETS[t] || PRESETS.custom).forEach(([d, u]) => { if (!(t === 'custom' && kept)) addLine(d, u, !!d); });
+    totals();
+  }
+  function fillFromBrief(force) {
+    if (!last) return;
+    const p = SiteBrief.parseCoords($('loc').value);
+    const site = (last.county ? last.county + ' (' : '') + (p ? p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) : '') + (last.county ? ')' : '');
+    const auto = (id, v) => { const el = $(id); if (force || !el.value || el.dataset.auto === el.value) { el.value = v; el.dataset.auto = v; } };
+    auto('qSite', site);
+    auto('qJobDate', $('fdate').value || '');
+    if ($('cli').value.trim()) auto('qCust', $('cli').value.trim());
+    if ($('pic').value.trim() && !$('qMe').value) $('qMe').value = $('pic').value.trim();
+    const now = new Date();
+    auto('qNo', $('mid').value.trim() || ('Q-' + iso(now).replace(/-/g, '')));
+    if (!$('qValid').value) { const v = new Date(now); v.setDate(v.getDate() + 30); $('qValid').value = iso(v); }
+  }
+  function open() {
+    if (!started) {
+      started = true;
+      KEEP.forEach((id) => { const v = store.get('dsb.' + id); if (v) $(id).value = v; $(id).addEventListener('change', () => store.set('dsb.' + id, $(id).value.trim())); });
+      loadType($('qType').value);
+    }
+    fillFromBrief(false);
+    $('quote').hidden = false;
+  }
+  $('qOn').onchange = () => { if ($('qOn').checked) { open(); $('quote').scrollIntoView({ behavior: 'smooth', block: 'start' }); } else $('quote').hidden = true; };
+  $('qType').onchange = () => loadType($('qType').value);
+  $('qAdd').onclick = () => { addLine('', 'each', false).querySelector('.qd').focus(); totals(); };
+  $('qTax').oninput = totals;
+  $('qClear').onclick = () => { $('qLines').querySelectorAll('.qp').forEach((i) => { i.value = ''; }); totals(); };
+  $('qPdf').onclick = () => makePdf().catch((e) => { $('qHelp').classList.add('dlhelp'); $('qHelp').innerHTML = '<p>Could not make the PDF: ' + esc(e.message) + '</p>'; $('qHelp').hidden = false; });
+
+  // Helvetica in pdf-lib only knows WinAnsi characters, so swap or drop anything else
+  const clean = (s) => String(s || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[^\x20-\x7E\xA0-\xFF\n]/g, '');
+  function wrap(text, font, size, width) {
+    const out = [];
+    clean(text).split('\n').forEach((para) => {
+      let line = '';
+      para.split(/\s+/).filter(Boolean).forEach((w) => {
+        while (font.widthOfTextAtSize(w, size) > width && w.length > 1) { // very long word: hard split
+          let i = w.length; while (i > 1 && font.widthOfTextAtSize(w.slice(0, i), size) > width) i--;
+          if (line) { out.push(line); line = ''; } out.push(w.slice(0, i)); w = w.slice(i);
+        }
+        const t = line ? line + ' ' + w : w;
+        if (font.widthOfTextAtSize(t, size) > width && line) { out.push(line); line = w; } else line = t;
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  const fmtDate = (v) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return ''; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); };
+
+  async function makePdf() {
+    const t = totals();
+    const items = t.ls.filter((l) => l.desc || l.hasPrice);
+    if (!items.length) throw new Error('add at least one line');
+    const missing = items.filter((l) => !l.hasPrice).length;
+    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+    const doc = await PDFDocument.create();
+    const F = await doc.embedFont(StandardFonts.Helvetica), B = await doc.embedFont(StandardFonts.HelveticaBold);
+    const W = 612, H = 792, M = 50, ink = rgb(0.09, 0.13, 0.18), mute = rgb(0.38, 0.42, 0.48), lineC = rgb(0.82, 0.85, 0.89), accent = rgb(0.23, 0.49, 0.65);
+    let page, y;
+    const text = (s, x, yy, o = {}) => page.drawText(clean(s), { x, y: yy, size: o.size || 10, font: o.bold ? B : F, color: o.color || ink });
+    const right = (s, xr, yy, o = {}) => { s = clean(s); text(s, xr - (o.bold ? B : F).widthOfTextAtSize(s, o.size || 10), yy, o); };
+    const hr = (yy, c = lineC, th = 0.8) => page.drawLine({ start: { x: M, y: yy }, end: { x: W - M, y: yy }, thickness: th, color: c });
+    const newPage = () => { page = doc.addPage([W, H]); y = H - M; };
+    const need = (h, head = true) => { if (y - h < M + 30) { newPage(); if (head) tableHead(); } };
+    const cols = { d: M, q: 340, u: 385, p: 478, a: W - M };
+    function tableHead() {
+      text('DESCRIPTION', cols.d, y, { size: 8, bold: true, color: mute }); right('QTY', cols.q + 20, y, { size: 8, bold: true, color: mute });
+      text('UNIT', cols.u, y, { size: 8, bold: true, color: mute }); right('PRICE EACH', cols.p, y, { size: 8, bold: true, color: mute });
+      right('AMOUNT', cols.a, y, { size: 8, bold: true, color: mute }); y -= 7; hr(y, ink, 1); y -= 14;
+    }
+    newPage();
+    // header: business (left), QUOTE block (right)
+    const biz = $('qBiz').value.trim(), me = $('qMe').value.trim();
+    let ly = y;
+    text(biz || me || 'Drone services', M, ly, { size: 17, bold: true }); ly -= 16;
+    [biz ? me : '', $('qPhone').value.trim(), $('qEmail').value.trim()].filter(Boolean).forEach((s) => { text(s, M, ly, { color: mute }); ly -= 13; });
+    right('QUOTE', W - M, y - 2, { size: 22, bold: true, color: accent });
+    let ry = y - 22;
+    [['Quote #', $('qNo').value.trim()], ['Date', fmtDate(iso(new Date()))], ['Good until', fmtDate($('qValid').value)]].filter(([, v]) => v)
+      .forEach(([k, v]) => { right(k + '  ' + v, W - M, ry, { color: mute }); ry -= 13; });
+    y = Math.min(ly, ry) - 10; hr(y); y -= 20;
+    // customer and job
+    const colW = (W - 2 * M - 20) / 2;
+    const block = (x, title, rows) => { let yy = y; text(title, x, yy, { size: 8, bold: true, color: mute }); yy -= 14;
+      rows.filter(([, v]) => v).forEach(([b, v]) => wrap(v, b ? B : F, 10, colW).forEach((l) => { text(l, x, yy, { bold: b }); yy -= 13; })); return yy; };
+    const jt = $('qType').selectedOptions[0].textContent;
+    const yl = block(M, 'PREPARED FOR', [[1, $('qCust').value.trim() || ' '], [0, $('qCustCo').value.trim()], [0, $('qCustContact').value.trim()]]);
+    const yr = block(M + colW + 20, 'JOB', [[1, jt], [0, $('qSite').value.trim()], [0, $('qJobDate').value ? 'Planned flight: ' + fmtDate($('qJobDate').value) : '']]);
+    y = Math.min(yl, yr) - 14;
+    tableHead();
+    items.forEach((l) => {
+      const dl = wrap(l.desc || '-', F, 10, cols.q - cols.d - 30);
+      need(dl.length * 13 + 8);
+      dl.forEach((s, i) => text(s, cols.d, y - i * 13));
+      right(String(+l.qty.toFixed(3)), cols.q + 20, y); text(l.unit, cols.u, y);
+      right(l.hasPrice ? money(l.price) : '-', cols.p, y); right(l.hasPrice ? money(l.amt) : '-', cols.a, y);
+      y -= dl.length * 13 + 4; hr(y); y -= 13;
+    });
+    need(70);
+    y -= 2;
+    const tl = (k, v, b) => { right(k, cols.p, y, { bold: b, size: b ? 12 : 10 }); right(v, cols.a, y, { bold: b, size: b ? 12 : 10 }); y -= b ? 18 : 14; };
+    tl('Subtotal', money(t.sub));
+    if (t.rate) tl('Sales tax (' + t.rate + '%)', money(t.tax));
+    page.drawLine({ start: { x: cols.u, y: y + 10 }, end: { x: W - M, y: y + 10 }, thickness: 1.2, color: ink });
+    y -= 4; tl('Total', money(t.total), true);
+    const notes = $('qNotes').value.trim();
+    if (notes) {
+      y -= 8; need(40, false); text('NOTES AND TERMS', M, y, { size: 8, bold: true, color: mute }); y -= 14;
+      wrap(notes, F, 10, W - 2 * M).forEach((s) => { need(14, false); text(s, M, y); y -= 13; });
+    }
+    const pages = doc.getPages();
+    pages.forEach((pg, i) => { if (pages.length > 1) { page = pg; right('Page ' + (i + 1) + ' of ' + pages.length, W - M, M - 20, { size: 8, color: mute }); } });
+    doc.setTitle('Quote ' + ($('qNo').value.trim() || '')); doc.setCreator('Drone Brief'); doc.setProducer('Drone Brief');
+    const bytes = await doc.save();
+    const name = 'Quote_' + (($('qNo').value.trim() || 'draft') + ($('qCust').value.trim() ? '_' + $('qCust').value.trim() : '')).replace(/[^\w.-]+/g, '_').slice(0, 80) + '.pdf';
+    await deliverPdf(bytes, name, $('qHelp'));
+    if (missing) {
+      const n = document.createElement('p'); n.className = 'fallback';
+      n.textContent = missing + (missing === 1 ? ' line has' : ' lines have') + ' no price yet, so ' + (missing === 1 ? 'it shows' : 'they show') + ' a dash on the quote.';
+      $('qHelp').appendChild(n); $('qHelp').hidden = false;
+    }
+  }
+  return { refresh() { if (started && !$('quote').hidden) fillFromBrief(false); } };
+})();
+
+// ---- report a problem / request a feature: emails the app's owner ----
+(() => {
+  const ENDPOINT = 'https://portal.apexvectoruas.com/_api/public/app_feedback';
+  let openedAt = 0;
+  $('fbBox').addEventListener('toggle', () => { if ($('fbBox').open && !openedAt) openedAt = Date.now(); });
+  const link = $('fbLink');
+  if (link) link.onclick = (e) => { e.preventDefault(); $('fbBox').open = true; $('fbCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('fbMsg').focus({ preventScroll: true }), 400); };
+  function diag() {
+    const ua = navigator.userAgent || '';
+    const os = /Android ([\d.]+)/.exec(ua) ? 'Android ' + /Android ([\d.]+)/.exec(ua)[1] : /(iPhone|iPad|iPod).*?OS ([\d_]+)/.exec(ua) ? RegExp.$1 + ' iOS ' + RegExp.$2.replace(/_/g, '.') :
+      /Windows NT ([\d.]+)/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? (navigator.maxTouchPoints > 1 ? 'iPad (desktop mode)' : 'Mac') : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : '';
+    const model = (/Android [\d.]+; ([^;)]+)/.exec(ua) || [])[1] || '';
+    const br = /SamsungBrowser\/([\d.]+)/.exec(ua) ? 'Samsung Internet ' + RegExp.$1 : /EdgA?\/([\d.]+)/.exec(ua) ? 'Edge ' + RegExp.$1 : /OPR\/([\d.]+)/.exec(ua) ? 'Opera ' + RegExp.$1 :
+      /Firefox\/([\d.]+)|FxiOS\/([\d.]+)/.exec(ua) ? 'Firefox ' + (RegExp.$1 || RegExp.$2) : /CriOS\/([\d.]+)/.exec(ua) ? 'Chrome (iOS) ' + RegExp.$1 :
+      /Chrome\/([\d.]+)/.exec(ua) ? 'Chrome ' + RegExp.$1 : /Version\/([\d.]+).*Safari/.exec(ua) ? 'Safari ' + RegExp.$1 : 'Unknown';
+    const failed = Object.entries(window.__lastChecks || {}).filter(([, v]) => v === 'fail').map(([k]) => LABELS[k] || k);
+    let installed = false; try { installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+    return {
+      device: [os, model].filter(Boolean).join(', '), browser: br, inApp: IAB_NAME || 'no', installed: installed ? 'yes' : 'no',
+      screen: screen.width + 'x' + screen.height + ' @' + (window.devicePixelRatio || 1) + 'x', viewport: innerWidth + 'x' + innerHeight,
+      lang: navigator.language || '', tz: (Intl.DateTimeFormat().resolvedOptions().timeZone) || '', online: navigator.onLine ? 'yes' : 'no',
+      url: location.href.slice(0, 900), checks: last ? (failed.join(', ') || 'none') : 'no brief built yet', version: 'drone-site-brief-v7', ua: ua.slice(0, 900)
+    };
+  }
+  $('fb').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const st = $('fbStatus'), btn = $('fbSend');
+    const msg = $('fbMsg').value.trim(), email = $('fbEmail').value.trim();
+    st.className = '';
+    if (msg.length < 3) { st.className = 'bad'; st.textContent = 'Please type a short message first.'; $('fbMsg').focus(); return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { st.className = 'bad'; st.textContent = 'That email address doesn\'t look right. Fix it or leave it blank.'; return; }
+    btn.disabled = true; st.textContent = 'Sending...';
+    try {
+      const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ app: 'Drone Brief', kind: (document.querySelector('input[name=fbKind]:checked') || {}).value || 'other', message: msg, email,
+          diag: $('fbDiag').checked ? diag() : {}, website: $('fbWeb').value, startedAt: openedAt || Date.now() }) });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || 'The message could not be sent just now.');
+      st.className = 'ok'; st.textContent = 'Thanks, your message was sent.' + (email ? ' You may get a reply at ' + email + '.' : '');
+      $('fbMsg').value = '';
+    } catch (err) {
+      st.className = 'bad';
+      st.textContent = (err && err.message && !/fetch|network|load/i.test(err.message) ? err.message : 'No connection right now.') + ' Your message is still in the box, so you can try again.';
+    }
+    btn.disabled = false;
+  });
+})();
 $('loc').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
 (() => {
   const q = new URLSearchParams(location.search), pin = q.get('pin');

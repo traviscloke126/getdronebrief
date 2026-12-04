@@ -2,7 +2,7 @@
    Network first for the app's own files, so updates always reach users;
    the cached copy is used only when the network fails (offline).
    Lookups to outside data services are never intercepted or cached. */
-const CACHE = 'drone-site-brief-v6';
+const CACHE = 'drone-site-brief-v7';
 // scope comes from where the worker is registered, so the same file works
 // at getdronebrief.com/ and at any sub-path
 const SCOPE = new URL(self.registration.scope).pathname;
