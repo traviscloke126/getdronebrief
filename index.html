@@ -905,7 +905,7 @@ footer a{color:var(--muted)}
     <div class="ffreview" id="qReview" hidden></div>
     <details class="qown" id="qOwn">
       <summary>Use my own quote form (optional)</summary>
-      <p class="note">Load your own quote or invoice PDF and Download quote PDF fills it in from this card and the brief. Any PDF works: fillable forms, typed blanks like {client_name} or [TOTAL], or a plain printed form with labels and blank lines. You check what went where before it saves. The file stays on this device.</p>
+      <p class="note">Load your own quote or invoice PDF and the quote button fills it in from this card and the brief. Any PDF works: fillable forms, typed blanks like {client_name} or [TOTAL], or a plain printed form with labels and blank lines. You check what went where before it saves. The file stays on this device.</p>
       <label for="fQuote">Quote form PDF</label><input id="fQuote" type="file" accept="application/pdf">
       <div id="qTplStatus" class="note"></div>
     </details>
@@ -2889,20 +2889,24 @@ const OwnForm = (() => {
         return;
       }
       const loose = r.matches.some((m) => HOW[m.how]);
+      const seen = new Set();
       const rows = r.matches.map((m, i) => {
+        const k = m.how === 'placeholder' ? m.label + '\u0000' + m.value : null;
+        if (k && seen.has(k)) return ''; // the same blank twice on a form (a header and a footer) shows once
+        if (k) seen.add(k);
         const where = (HOW[m.how] ? HOW[m.how] : '') + (m.page ? (HOW[m.how] ? ', ' : '') + 'page ' + m.page : '');
         const body = '<b>' + esc(m.label) + '</b><span class="ffv">' + esc(m.value) + (where ? ' (' + esc(where) + ')' : '') + '</span>';
         return '<li>' + (m.how === 'placeholder' ? body : '<label class="chk"><input type="checkbox" data-i="' + i + '" checked><span>' + body + '</span></label>') + '</li>';
-      }).join('');
+      }).filter(Boolean);
       const extraNotes = [];
       if (r.ticked) extraNotes.push('Marked ' + r.ticked + ' Yes ' + (r.ticked === 1 ? 'box' : 'boxes') + ' for hazards a map shows.');
       if (r.skipped.length) extraNotes.push('Left out because you unticked them: ' + r.skipped.join(', ') + '.');
-      if (o.items && r.itemSlots && o.items > r.itemSlots) extraNotes.push('Your form has room for ' + r.itemSlots + ' line ' + (r.itemSlots === 1 ? 'item' : 'items') + ' and the quote has ' + o.items + ', so the last ' + (o.items - r.itemSlots) + ' are not on it. The total still counts them.');
+      if (o.items && r.itemSlots && o.items > r.itemSlots) extraNotes.push('Your form has room for ' + r.itemSlots + ' line ' + (r.itemSlots === 1 ? 'item' : 'items') + ' and the quote has ' + o.items + ', so ' + (o.items - r.itemSlots === 1 ? 'the last line is' : 'the last ' + (o.items - r.itemSlots) + ' lines are') + ' not on it. The total still counts them. Remove a line or combine two to fit.');
       box.innerHTML = '<h3>Check your form before you save it</h3>' +
-        '<p>Filled ' + r.matches.length + (r.matches.length === 1 ? ' spot' : ' spots') + '.' + (loose ? ' Spots found by their label are a looser match, so untick any that landed in the wrong place and tap Update.' : '') + '</p>' +
+        '<p>Filled ' + rows.length + (rows.length === 1 ? ' spot' : ' spots') + '.' + (loose ? ' Spots found by their label are a looser match, so untick any that landed in the wrong place and tap Update.' : '') + '</p>' +
         extraNotes.map((t) => '<p class="note">' + esc(t) + '</p>').join('') +
         '<div class="ffpages" aria-label="Preview of the filled form"><p class="note">Drawing a preview...</p></div>' +
-        '<h4>Filled</h4><ul>' + rows + '</ul>' +
+        '<h4>Filled</h4><ul>' + rows.join('') + '</ul>' +
         (r.left.length ? '<h4>Left blank for you</h4><ul class="ffleft">' + r.left.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' : '') +
         '<div class="btns"><button type="button" class="primary" data-save="1">Save PDF</button><button type="button" class="ghost" data-upd="1" hidden>Update</button><button type="button" class="ghost" data-x="1">Cancel</button></div>';
       const upd = box.querySelector('[data-upd]');
