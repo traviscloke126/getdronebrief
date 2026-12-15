@@ -2949,7 +2949,7 @@ function briefValues() {
     airspace_class: V(L.airspaceClass),
     airspace_plain: L.airspacePlain ? { text: L.airspacePlain, short: (L.airspaceClass || '') + (L.noLaanc ? ': no LAANC, DroneZone' : L.laanc && L.laanc.mode === 'laanc' ? ': LAANC' + (L.gridCeil != null ? ' to ' + L.gridCeil + ' ft' : '') : ': no LAANC below 400 ft') } : undefined,
     laanc_status: V(f.FRA_LaancAuth),
-    grid_ceiling: L.noLaanc ? V('0 ft grid: DroneZone needed') : ceil != null ? V(ceil + ' ft' + (L.airspaceClass === 'Class G' ? ' AGL (Part 107)' : ' (LAANC grid)'), ceil) : undefined,
+    grid_ceiling: L.noLaanc ? V('0 ft grid: DroneZone needed', 0) : ceil != null ? V(ceil + ' ft' + (L.airspaceClass === 'Class G' ? ' AGL (Part 107)' : ' (LAANC grid)'), ceil) : undefined,
     airports: V(t.SS_NearbyAirports), tfr: V(L.tfr && L.tfr.ok ? L.tfr.line : null),
     power: V(t.SS_OverheadUtilities_Notes), obstacles: V(t.SS_VerticalObstacles_Notes),
     obstacle_height: V(t.SS_VerticalObstacles_MaxHeight, t.SS_VerticalObstacles_MaxHeight ? parseInt(t.SS_VerticalObstacles_MaxHeight, 10) : null),
