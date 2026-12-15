@@ -704,6 +704,25 @@ td:first-child{color:var(--muted);width:34%;white-space:nowrap}
 .warn{border-left:4px solid var(--warn);padding:8px 10px;margin:6px 0;background:color-mix(in srgb,var(--warn) 10%,transparent)}
 .warn.stop{border-left-color:#c62828;background:color-mix(in srgb,#c62828 12%,transparent);font-weight:600}
 .note{font-size:13px;color:var(--muted)}
+.ffreview{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;margin:12px 0 0;font-size:14px}
+.ffreview h3{margin:0 0 4px;font-size:16px}
+.ffreview p{margin:6px 0}
+.ffreview h4{margin:12px 0 2px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ffreview ul{list-style:none;margin:4px 0;padding:0}
+.ffreview li{border-bottom:1px solid var(--line);padding:6px 0}
+.ffreview li:last-child{border-bottom:0}
+.ffreview .chk{margin:0}
+.ffreview .ffv{display:block;color:var(--muted);font-size:13px;word-break:break-word}
+.ffreview .ffleft li{color:var(--muted)}
+.ffreview .ffpages{display:flex;gap:10px;overflow-x:auto;margin:8px 0;padding-bottom:4px}
+.ffreview .ffpages img{height:440px;max-width:none;border:1px solid var(--line);background:#fff;border-radius:4px}
+@media (max-width:600px){.ffreview .ffpages img{height:auto;width:88vw}}
+#tplStatus p,#qTplStatus p{margin:6px 0}
+#tplStatus .bad,#qTplStatus .bad{color:var(--bad)}
+.linkbtn{background:none;border:0;padding:0;color:var(--gold);text-decoration:underline;font-size:inherit;cursor:pointer;border-radius:0}
+.owntips{margin:4px 0 8px;padding-left:20px}
+.owntips li{margin:3px 0}
+.qown{margin-top:14px}
 .dlhelp{border-left:4px solid var(--warn);padding:10px 12px;margin:12px 0 0;background:color-mix(in srgb,var(--warn) 10%,transparent);font-size:14px}
 .dlhelp p{margin:0 0 8px}
 .dlhelp .btns{margin-top:6px}
@@ -829,6 +848,7 @@ footer a{color:var(--muted)}
       <button class="ghost" id="dlFRA">Download Risk Assessment</button>
     </div>
     <div class="dlhelp" id="dlHelp" hidden></div>
+    <div class="ffreview" id="ffReview" hidden></div>
     <p class="note">Both PDFs stay fillable. Hazard rows are only marked Present when a map shows one; Clear is never pre-ticked. TFRs within 30 mi come from the FAA's public list at <a href="https://tfr.faa.gov/" target="_blank" rel="noopener">tfr.faa.gov</a>. NOTAMs are not checked here. This is a planning snapshot only: get LAANC authorization and an official TFR/NOTAM check from an FAA-approved app or 1800wxbrief.com before flight.</p>
     <label class="chk quote-toggle"><input type="checkbox" id="qOn"> Build a price quote for this job</label>
   </div>
@@ -882,11 +902,24 @@ footer a{color:var(--muted)}
       <button type="button" class="ghost" id="qClear">Clear prices</button>
     </div>
     <div class="dlhelp" id="qHelp" hidden></div>
+    <div class="ffreview" id="qReview" hidden></div>
+    <details class="qown" id="qOwn">
+      <summary>Use my own quote form (optional)</summary>
+      <p class="note">Load your own quote or invoice PDF and Download quote PDF fills it in from this card and the brief. Any PDF works: fillable forms, typed blanks like {client_name} or [TOTAL], or a plain printed form with labels and blank lines. You check what went where before it saves. The file stays on this device.</p>
+      <label for="fQuote">Quote form PDF</label><input id="fQuote" type="file" accept="application/pdf">
+      <div id="qTplStatus" class="note"></div>
+    </details>
   </div>
   <div class="card">
     <details>
       <summary>Use my own blank sheets</summary>
-      <p class="note">The page has its own generic Site Survey and Risk Assessment built in. To use your own forms instead, load them here; the fill-in field names need to match. Blank copies to print or adapt: <a href="Drone_Site_Survey.pdf" download>Site Survey</a> and <a href="Drone_Flight_Risk_Assessment.pdf" download>Risk Assessment</a>.</p>
+      <p class="note">The page has its own generic Site Survey and Risk Assessment built in. To use your own forms instead, load them here and the download buttons fill them. Any PDF works:</p>
+      <ul class="note owntips">
+        <li><b>Plain printed forms:</b> labels with a blank line, box or empty table cell beside or under them, like <i>Pilot Name: ________</i>.</li>
+        <li><b>Typed blanks:</b> names in brackets anywhere on the page, like {pilot_name}, [CLIENT], &lt;&lt;FLIGHT_DATE&gt;&gt; or {{wind}}.</li>
+        <li><b>Fillable PDFs:</b> boxes you can type in, whatever they are named.</li>
+      </ul>
+      <p class="note">You see what went where before the PDF saves. Signatures, certificate numbers and aircraft details stay blank for you. Your files stay on this device. Blank copies of the built-in sheets: <a href="Drone_Site_Survey.pdf" download>Site Survey</a> and <a href="Drone_Flight_Risk_Assessment.pdf" download>Risk Assessment</a>.</p>
       <label for="fSS">Site Survey PDF</label><input id="fSS" type="file" accept="application/pdf">
       <label for="fFRA">Flight Risk Assessment PDF</label><input id="fFRA" type="file" accept="application/pdf">
       <div id="tplStatus" class="note"></div>
@@ -1318,6 +1351,8 @@ footer a{color:var(--muted)}
       }
     }
     out.airspacePlain = plain;
+    out.airspaceClass = asKnown ? (controlled ? 'Class ' + surfaceClass.replace(' (surface)', '') : 'Class G') : null;
+    out.gridCeil = gridCeil; out.noLaanc = !!noLaanc;
     // LAANC request row on screen: which way to ask for airspace access at this pin
     {
       const eAglLow = eFloors.filter((e) => e.agl).map((e) => e.ft).sort((x, y) => x - y)[0];
@@ -1517,6 +1552,7 @@ footer a{color:var(--muted)}
     if (intf.length) out.text.SS_InterferenceSources_Notes = intf.join('; ');
     if (interference.some((i) => i.d <= 0.25)) out.check.SS_InterferenceSources_Present = true;
     if (kpTxt) out.brief.push(['Space weather', kpTxt]);
+    out.kpTxt = kpTxt; out.kpMax = kpMax;
 
     // --- weather ---
     let wx = null;
@@ -1565,10 +1601,12 @@ footer a{color:var(--muted)}
         wx.tf != null ? Math.round(wx.tf) + '°F' : ''
       ].filter(Boolean).join(', ') + ' (' + wx.src + ')']);
     }
+    if (wx) out.wx = Object.assign({ dir: wx.wd != null ? compass(wx.wd) : null }, wx);
     // sun
     if (ok(data.nwsPoints) && data.nwsPoints.properties.astronomicalData && !opts.flightDate) {
       const ad = data.nwsPoints.properties.astronomicalData;
       const f = (s) => s ? fmtLocal(Date.parse(s), tz) : '?';
+      out.sunrise = f(ad.sunrise); out.sunset = f(ad.sunset);
       out.sun = 'Civil twilight ' + f(ad.civilTwilightBegin) + ', sunrise ' + f(ad.sunrise) + ', sunset ' + f(ad.sunset) + ', civil twilight end ' + f(ad.civilTwilightEnd);
       out.brief.push(['Sun (today)', out.sun]);
     }
@@ -1857,7 +1895,687 @@ footer a{color:var(--muted)}
       y -= 6;
     }
   }
+  fillSheet.addBriefPage = addBriefPage;
   if (typeof module !== 'undefined' && module.exports) module.exports = fillSheet; else root.fillSheet = fillSheet;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* Fill a pilot's own PDF form from the brief.
+   Two kinds of forms work:
+   1. Fillable PDFs (boxes you can type in): each box is matched to a brief value by its name, loosely
+      ("PilotName", "pic_name", "Remote PIC" all mean the pilot).
+   2. Typed placeholders printed on the page, like {pilot_name}, [PILOT_NAME], <<PILOT_NAME>> or {{pilot name}}:
+      pdf.js finds where each one sits, the page is drawn once to read the background and ink colors and the
+      free space around it, then pdf-lib paints over the placeholder and writes the value in its place.
+   Browser: window.FormFill. Node: module.exports. */
+(function (root) {
+  'use strict';
+
+  // ---------- names: what a blank means ----------
+  function normKey(raw) {
+    return String(raw).replace(/#/g, ' number ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .replace(/[^A-Za-z0-9]+/g, ' ').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+  const ACRO = /^(vo|faa|rid|lz|rth|pic|id|gps|tfr|laanc|kp|sm|ft|kts|agl|msl|uas|sua|vfr|ifr|ctaf|rf)$/;
+  function label(raw) {
+    const k = normKey(raw).replace(/ number$/, ' #');
+    const out = k.split(' ').map((w) => ACRO.test(w) ? w.toUpperCase() : w).join(' ');
+    return out.charAt(0).toUpperCase() + out.slice(1);
+  }
+  const UNIT_WORDS = { ft: 'ft', feet: 'ft', foot: 'ft', kt: 'kt', kts: 'kt', knots: 'kt', kn: 'kt', mph: 'mph', f: 'f', deg: 'f', sm: 'sm', mi: 'sm', pct: 'pct', percent: 'pct' };
+
+  // ordered: first match wins. null = never filled (signatures, things only the pilot knows)
+  const RULES = [
+    [/\b(sign|signature|signed|initials?)\b/, null],
+    [/\b(accepted|approved|authorized|acknowledged|agreed|witnessed|reviewed)\b.*\bby\b|\bapproval\b/, null],
+    [/\b(alternate|alt|secondary|backup) (lz|launch|landing|recovery)\b|\balt lz\b/, null],
+    [/\b(cert|certificate|license|licence|part 107)\b/, null],
+    [/\bvo\b|\bobserver\b|\bspotter\b/, null],
+    [/\b(serial|registration|reg|faa reg|n number|aircraft|airframe|drone|uas|uav|model|payload|camera|sensor)\b/, null],
+    [/\b(laanc|auth|authorization|waiver|coa)\b.*\b(id|number|ref|reference|code|key)\b/, null],
+    [/\b(rth|return to home|home alt)\b/, null],
+    [/\b(tfr|tfrs|notam|notams)\b/, 'tfr'],
+    [/\b(traffic|crowd|people|participants|non participants|bystanders?|livestock|ground risk|owner|landowner|neighbor)\b/, null],
+    [/\b(score|rating|risk|level|severity|likelihood|status|description|overview|compass|cal|calibration|battery|batteries|prop|props|firmware)\b/, null],
+    [/\b(phone|tel|telephone|mobile|cell)\b/, (k) => /\b(client|customer)\b/.test(k) ? 'client_contact' : 'phone'],
+    [/\b(email|e mail)\b/, (k) => /\b(client|customer)\b/.test(k) ? 'client_contact' : 'email'],
+    [/\b(client|customer)\b.*\b(contact|attn|attention|rep)\b|\battn\b|\battention\b/, 'client_contact'],
+    [/\b(client|customer)\b.*\b(company|org|organization|farm|business)\b/, 'client_company'],
+    [/\b(quote|proposal|estimate|invoice|bid)\b.*\b(number|no|num|id|ref)\b/, 'quote_no'],
+    [/\b(mission|job|dispatch|work order|wo|flight|project|tracking|ticket|task|order)\b.*\b(id|number|no|num|ref|reference|code)\b|\bjob ref\b|^(job|mission|dispatch)$/, 'mission_id'],
+    [/\b(client|customer|prepared for|bill to|requested by)\b/, 'client'],
+    [/\b(company|business|firm|provider|operator company|organization|org)\b/, 'biz'],
+    [/\b(expir\w*|valid until|valid thru|valid through|good until|good thru|expires)\b/, 'valid_until'],
+    [/\b(issue|issued|quote|proposal|prepared|report|brief|briefing|survey|today|current|created|document)\b.*\b(date|day)\b/, 'today'],
+    [/\b(brief|briefing|pulled|report|prepared)\b.*\btime\b/, 'brief_time'],
+    [/\b(flight|scheduled|schedule|mission|planned|operation|ops|job|service|shoot|launch)\b.*\b(date|window|day)\b|^date of flight\b/, 'flight_date'],
+    [/^(date|dates)$/, 'flight_date'],
+    [/\b(pilot|pic|rpic|remote pic|crew chief|operator|flown by|my name|your name)\b/, 'pilot'],
+    [/\b(primary lz|lz|launch|takeoff|take off|recovery|home point|landing zone)\b/, 'lz'],
+    [/^(lat|latitude)$/, 'lat'], [/^(lon|lng|long|longitude)$/, 'lon'],
+    [/\b(lat lon|latlon|lat long|latlong|lat lng|gps|coord|coords|coordinates|geo|location coords)\b/, 'coords'],
+    [/\bcounty\b/, 'county'],
+    [/\b(sub ?total)\b/, 'subtotal'],
+    [/\btax\b.*\b(rate|pct|percent)\b/, 'tax_rate'],
+    [/\btax\b/, 'tax'],
+    [/\b(grand total|total|amount due|balance due|total due)\b/, 'total'],
+    [/\b(cloud|sky)\b.*\b(ceiling|base|bases)\b|^ceiling( ft)?$|\bcig\b/, 'cloud_ceiling'],
+    [/\b(max alt|max altitude|grid|laanc ceiling|facility map|altitude limit|alt limit|max agl|ceiling)\b/, 'grid_ceiling'],
+    [/\bairspace\b.*\b(summary|status|notes|plain|details|info|laanc|description)\b/, 'airspace_plain'],
+    [/\b(airspace|class)\b/, 'airspace_class'],
+    [/\b(laanc|authorization|auth)\b/, 'laanc_status'],
+    [/\b(airport|airports|airfield|airfields|aerodrome|heliport|heliports)\b/, 'airports'],
+    [/\b(tfr|tfrs|notam|notams)\b/, 'tfr'],
+    [/\b(power|powerline|powerlines|wire|wires|utility|utilities|transmission)\b/, 'power'],
+    [/\b(tallest|max height|obstacle height|max obstacle|highest)\b/, 'obstacle_height'],
+    [/\b(obstacle|obstacles|tower|towers|vertical)\b/, 'obstacles'],
+    [/\b(structure|structures|building|buildings)\b/, 'structures'],
+    [/\b(kp|geomagnetic|space weather|solar)\b/, 'kp'],
+    [/\b(interference|rf|emi|magnetic)\b/, 'interference'],
+    [/\bgusts?\b/, 'gust'],
+    [/\bwind\b.*\b(dir|direction)\b/, 'wind_dir'],
+    [/\bwinds?\b/, 'wind'],
+    [/\b(temp|temperature)\b/, 'temp'],
+    [/\b(vis|visibility)\b/, 'vis'],
+    [/\b(precip|precipitation|rain|pop)\b/, 'rain'],
+    [/\b(sky|cloud cover|clouds)\b/, 'sky'],
+    [/\b(weather|wx|forecast|conditions|metar)\b/, 'weather'],
+    [/\bsunrise\b/, 'sunrise'], [/\bsunset\b/, 'sunset'],
+    [/\b(project title|project name|job type|service type|job title|project|service|scope)\b/, 'job_type'],
+    [/\b(site|location|address|target|place|area|field|property|city|town)\b/, (k) => /\b(description|overview|details|summary|notes|conditions|contact|owner)\b/.test(k) ? null : 'location'],
+    [/\b(notes|note|remarks|comments|mitigation|terms)\b/, 'notes']
+  ];
+  // item rows in a price table: ITEM_1_DESC, line2Qty, service_3_rate ...
+  const ITEM = /^(?:item|line|service|row|svc)\s*(\d{1,2})\s*(.*)$|^(.*?)\s*(\d{1,2})$/;
+  function itemPart(rest) {
+    if (/\b(qty|quantity|count|hours|hrs|acres|units)\b/.test(rest)) return 'qty';
+    if (/\b(rate|price|unit price|unit rate|each|cost)\b/.test(rest)) return 'rate';
+    if (/\b(total|amount|amt|ext|extended|subtotal)\b/.test(rest)) return 'total';
+    if (/^(unit|uom|units of measure)$/.test(rest)) return 'unit';
+    if (!rest || /\b(desc|description|name|service|item|detail|details)\b/.test(rest)) return 'desc';
+    return null;
+  }
+
+  // returns { key, unit } or null; key null means "leave for the pilot"
+  function meaning(raw, after) {
+    const k = normKey(raw);
+    let m = k.match(/^(?:item|line|service|row|svc)\s*(\d{1,2})\s*(.*)$/);
+    if (m) { const part = itemPart(m[2].trim()); return part ? { key: 'item', n: +m[1], part: part } : { key: null }; }
+    m = k.match(/^(desc|description|qty|quantity|rate|price|unit price|amount|total|line total)\s*(\d{1,2})$/);
+    if (m) { const part = itemPart(m[1]); if (part) return { key: 'item', n: +m[2], part: part }; }
+    let key;
+    for (const [re, to] of RULES) {
+      if (re.test(k)) { key = typeof to === 'function' ? to(k) : to; break; }
+    }
+    if (key === undefined) return { key: null };
+    // a unit right in the name (MAX_ALT_FT) or printed just after the blank ({wind_speed} kt) asks for the bare number
+    const last = k.replace(/ (agl|msl)$/, '').split(' ').pop();
+    let unit = UNIT_WORDS[last] && k.split(' ').length > 1 ? UNIT_WORDS[last] : null;
+    if (!unit) { const pm = String(raw).match(/\(([^)]*)\)/); if (pm) { const u = normKey(pm[1].replace(/°\s*F/i, 'f')).split(' ')[0]; if (UNIT_WORDS[u]) unit = UNIT_WORDS[u]; } }
+    const a = String(after || '').match(/^\s*(°\s*F|°|ft\b|feet\b|kts?\b|knots\b|kn\b|mph\b|sm\b|mi\b|%)/i);
+    if (a) unit = /°/.test(a[1]) ? 'f' : UNIT_WORDS[a[1].toLowerCase().replace(/[^a-z%]/g, '')] || (a[1] === '%' ? 'pct' : unit);
+    return { key: key, unit: unit, k: k };
+  }
+
+  // values: { key: { text, num, mph } } ; items: [{ desc, qty, unit, rate, total }]
+  function valueFor(mn, values, short) {
+    if (!mn || !mn.key) return null;
+    if (mn.key === 'item') {
+      const it = (values.items || [])[mn.n - 1];
+      if (!it) return values.items ? '' : null; // a row the quote doesn't use stays empty
+      const v = it[mn.part];
+      return v == null ? '' : String(v);
+    }
+    let v = values[mn.key];
+    if (!v && mn.key === 'today' && values.flight_date && /issue|quote|proposal/.test(mn.k || '') === false) v = null;
+    if (!v && mn.key === 'flight_date') v = values.today_if_no_flight;
+    if (!v && mn.key === 'location') v = values.county;
+    if (!v) return null;
+    if (mn.unit && v.num != null && v.num !== '') {
+      if (mn.unit === 'mph' && v.mph != null) return String(v.mph);
+      return String(v.num);
+    }
+    if (short) return v.short == null ? null : String(v.short);
+    return v.text == null ? null : String(v.text);
+  }
+
+  // ---------- fillable PDFs: match box names loosely ----------
+  async function fillAcro(PDFLib, fillSheet, bytes, values, builtin, extra, opts) {
+    opts = opts || {}; builtin = builtin || { text: {}, check: {} };
+    const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+    const fields = doc.getForm().getFields();
+    const textMap = {}, checkMap = {}, unfilled = [], matches = [], skipped = [];
+    let textCount = 0;
+    for (const f of fields) {
+      const name = f.getName(), short = name.split('.').pop();
+      const isText = f instanceof PDFLib.PDFTextField, isCheck = f instanceof PDFLib.PDFCheckBox;
+      if (isText) {
+        textCount++;
+        const nice = label(short);
+        if (builtin.text[name] != null && builtin.text[name] !== '') { textMap[name] = builtin.text[name]; matches.push({ label: nice, value: String(builtin.text[name]), how: 'field' }); continue; }
+        let cur = ''; try { cur = f.getText() || ''; } catch (e) {}
+        if (cur.trim()) continue; // already filled in by the pilot
+        const v = valueFor(meaning(short), values);
+        if (v != null && v !== '') {
+          if (opts.skip && opts.skip.has(nice)) { skipped.push(nice); continue; }
+          textMap[name] = v; matches.push({ label: nice, value: clean(v), how: 'field' });
+        } else if (v == null && !f.isReadOnly()) unfilled.push(nice);
+      } else if (isCheck && builtin.check[name]) checkMap[name] = true;
+    }
+    const r = await fillSheet(PDFLib, bytes, textMap, checkMap, extra);
+    return { bytes: r.bytes, filled: r.filled, unfilled: uniq(unfilled), matches: matches, skipped: skipped, fields: fields.length, textFields: textCount };
+  }
+
+  // ---------- typed placeholders ----------
+  const PH = /\{\{\s*([A-Za-z][\w .\/#-]{0,48}?)\s*\}\}|<<\s*([A-Za-z][\w .\/#-]{0,48}?)\s*>>|«\s*([A-Za-z][\w .\/#-]{0,48}?)\s*»|\{\s*([A-Za-z][\w .\/#-]{0,48}?)\s*\}|\[\s*([A-Za-z][\w .\/#-]{1,48}?)\s*\]/g;
+  const BOX = /(\[\s*\]|\(\s*\)|☐|□)\s*(YES|Y|PRESENT)\b/gi;
+  const HAZARD = [['power', /power|wire|utilit|transmission/i], ['obstacles', /tower|tree|crane|obstacle|vertical/i], ['structures', /structure|building/i], ['interference', /interference|\brf\b|magnetic|emi\b/i]];
+
+  function uniq(a) { return a.filter((x, i) => a.indexOf(x) === i); }
+
+  // group pdf.js text items into lines and keep where each character sits
+  function buildLines(items) {
+    const its = items.filter((it) => it.str && it.str.trim() && it.transform && Math.abs(it.transform[1]) < 0.01 && Math.abs(it.transform[2]) < 0.01)
+      .map((it) => ({ str: it.str, x: it.transform[4], y: it.transform[5], fs: Math.abs(it.transform[3]) || Math.abs(it.transform[0]), w: it.width, font: it.fontName }));
+    its.sort((a, b) => b.y - a.y || a.x - b.x);
+    const lines = [];
+    for (const it of its) {
+      let ln = null;
+      for (let i = lines.length - 1; i >= 0 && i >= lines.length - 4; i--) {
+        if (Math.abs(lines[i].y - it.y) < 0.45 * Math.max(it.fs, lines[i].fs)) { ln = lines[i]; break; }
+      }
+      if (!ln) { ln = { y: it.y, fs: it.fs, items: [] }; lines.push(ln); }
+      ln.items.push(it); ln.fs = Math.max(ln.fs, it.fs);
+    }
+    for (const ln of lines) {
+      ln.items.sort((a, b) => a.x - b.x);
+      let s = ''; ln.map = [];
+      let prev = null;
+      for (const it of ln.items) {
+        if (prev) {
+          const gap = it.x - (prev.x + prev.w);
+          if (gap > 0.18 * it.fs && !/\s$/.test(s) && !/^\s/.test(it.str)) { s += ' '; ln.map.push({ it: null, x0: prev.x + prev.w, x1: it.x }); }
+        }
+        for (let i = 0; i < it.str.length; i++) ln.map.push({ it: it, i: i });
+        s += it.str; prev = it;
+      }
+      ln.s = s;
+    }
+    return lines;
+  }
+  // where character i of an item starts, using the widths of the closest standard font (Arial/Liberation Sans match
+  // Helvetica, Liberation Serif matches Times, any mono font is evenly spaced)
+  function charX(it, i, wfn) {
+    if (i <= 0) return it.x;
+    if (i >= it.str.length) return it.x + it.w;
+    const a = wfn(it, it.str.slice(0, i)), b = wfn(it, it.str) || 1;
+    return it.x + it.w * a / b;
+  }
+  function spanX(ln, a, b, wfn) {
+    const ca = ln.map[a], cb = ln.map[b - 1];
+    const x0 = ca.it ? charX(ca.it, ca.i, wfn) : ca.x1;
+    const x1 = cb.it ? charX(cb.it, cb.i + 1, wfn) : cb.x0;
+    const whole = ca.it && ca.it === cb.it && ca.i === 0 && cb.i === ca.it.str.length - 1;
+    return [x0, x1, ca.it || cb.it, whole];
+  }
+
+  // ---------- reading the drawn page ----------
+  function makeRaster(img, w, h, vp) {
+    const px = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= w || y >= h) return null; const o = (y * w + x) * 4; return [img[o], img[o + 1], img[o + 2]]; };
+    const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+    const toPx = (x, y) => vp.convertToViewportPoint(x, y);
+    function bgAround(bx0, by0, bx1, by1) { // px box: most common color in a ring just outside
+      const counts = {}; let best = null, bn = 0;
+      const add = (p) => { if (!p) return; const q = p.map((c) => Math.round(c / 6) * 6); const k = q.join(','); counts[k] = (counts[k] || 0) + 1; if (counts[k] > bn) { bn = counts[k]; best = p; } };
+      for (let x = bx0; x <= bx1; x += 1) { add(px(x, by0 - 2)); add(px(x, by1 + 2)); }
+      for (let y = by0; y <= by1; y += 1) { add(px(bx0 - 2, y)); add(px(bx1 + 2, y)); }
+      return best || [255, 255, 255];
+    }
+    function inkIn(bx0, by0, bx1, by1, bg) {
+      let best = null, bd = 0;
+      for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const p = px(x, y); if (p) { const d = dist(p, bg); if (d > bd) { bd = d; best = p; } } }
+      return bd > 90 ? best : (bg[0] + bg[1] + bg[2] < 380 ? [255, 255, 255] : [0, 0, 0]);
+    }
+    const free = (x, y, bg) => { const p = px(x, y); return !p || dist(p, bg) < 60; };
+    const toPdf = (x, y) => vp.convertToPdfPoint(x, y);
+    return { px, dist, toPx, toPdf, bgAround, inkIn, free };
+  }
+
+  async function renderPage(page, scale) {
+    const vp = page.getViewport({ scale: scale });
+    const w = Math.ceil(vp.width), h = Math.ceil(vp.height);
+    let canvas, ctx;
+    if (typeof document !== 'undefined') { canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; ctx = canvas.getContext('2d', { willReadFrequently: true }); }
+    else { const cf = page._transport && page._transport.canvasFactory; const c = cf.create(w, h); canvas = c.canvas; ctx = c.context; }
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    await page.render({ canvasContext: ctx, canvas: canvas, viewport: vp }).promise;
+    return { img: ctx.getImageData(0, 0, w, h).data, w: w, h: h, vp: vp };
+  }
+
+  // Node draws glyphs as paths (no FontFace); the page sets standardFontDataUrl for PDFs that use the 14 standard fonts
+  const DOC_OPTS = {};
+  function docOpts(bytes) { return Object.assign({ data: bytes.slice(0), disableFontFace: typeof document === 'undefined', fontExtraProperties: true, isEvalSupported: false }, DOC_OPTS); }
+
+  // find every placeholder in the PDF (no drawing); used to tell the pilot what was found when they load a file
+  async function scanText(pdfjsLib, bytes) {
+    const task = pdfjsLib.getDocument(docOpts(bytes));
+    const pdf = await task.promise; const found = []; let chars = 0;
+    try {
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        for (const it of tc.items) chars += (it.str || '').replace(/\s+/g, '').length;
+        for (const ln of buildLines(tc.items)) { let m; PH.lastIndex = 0; while ((m = PH.exec(ln.s))) found.push(m[1] || m[2] || m[3] || m[4] || m[5]); }
+      }
+      return { pages: pdf.numPages, placeholders: found, chars: chars };
+    } finally { try { task.destroy(); } catch (e) {} }
+  }
+
+  async function fillText(PDFLib, pdfjsLib, bytes, values, checks, opts) {
+    opts = opts || {};
+    const SCALE = 2.5;
+    const task = pdfjsLib.getDocument(docOpts(bytes));
+    const pdf = await task.promise;
+    const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+    const SF = PDFLib.StandardFonts;
+    const fonts = {}; const fontFor = async (name) => fonts[name] || (fonts[name] = await doc.embedFont(SF[name]));
+    const helv = await fontFor('Helvetica');
+    for (const n of ['HelveticaBold', 'TimesRoman', 'TimesRomanBold', 'Courier', 'CourierBold']) await fontFor(n);
+    const measure = (font, str) => { let w = 0; for (const ch of str) { let cw; try { cw = font.widthOfTextAtSize(ch, 10); } catch (e) { cw = font.widthOfTextAtSize('n', 10); } w += cw; } return w; };
+    const filled = [], unfilled = [], found = [], itemSlots = new Set(), labelMatches = [], phMatches = [], leftLabels = [], skipped = [];
+    let ticked = 0;
+    try {
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        const lines = buildLines(tc.items);
+        const hits = [];
+        for (const ln of lines) { PH.lastIndex = 0; let m; while ((m = PH.exec(ln.s))) hits.push({ ln: ln, a: m.index, b: m.index + m[0].length, key: m[1] || m[2] || m[3] || m[4] || m[5] }); }
+        const boxes = [];
+        for (const ln of lines) { BOX.lastIndex = 0; let m; while ((m = BOX.exec(ln.s))) boxes.push({ ln: ln, a: m.index, b: m.index + m[1].length }); }
+        if (!hits.length && !boxes.length && opts.labels === false) continue;
+        const r = await renderPage(page, SCALE);
+        const R = makeRaster(r.img, r.w, r.h, r.vp);
+        const fontInfo = (it) => { try { return page.commonObjs.get(it.font) || {}; } catch (e) { return {}; } };
+        const styleOf = (it) => {
+          if (it._st) return it._st;
+          const f = fontInfo(it), n = f.name || '';
+          const mono = !!(f.isMonospace || /mono|courier|consol|menlo/i.test(n));
+          const bold = !!(f.bold || f.black || /bold|black|heavy|semibold|demi/i.test(n));
+          const serif = !mono && !!(f.isSerifFont || (/serif|times|georgia|garamond|roman|cambria|minion/i.test(n) && !/sans/i.test(n)));
+          return (it._st = mono ? (bold ? 'CourierBold' : 'Courier') : serif ? (bold ? 'TimesRomanBold' : 'TimesRoman') : (bold ? 'HelveticaBold' : 'Helvetica'));
+        };
+        const monoOf = (it) => /Courier/.test(styleOf(it));
+        const wfn = (it, str) => monoOf(it) ? str.length : measure(fonts[styleOf(it)], str);
+        const pg = doc.getPage(p - 1);
+        const pageW = pg.getWidth();
+        const pxBox = (x0, y0, x1, y1) => { const a = R.toPx(x0, y1), b = R.toPx(x1, y0); return [Math.floor(Math.min(a[0], b[0])), Math.floor(Math.min(a[1], b[1])), Math.ceil(Math.max(a[0], b[0])), Math.ceil(Math.max(a[1], b[1]))]; };
+        const toPt = (dpx) => dpx / SCALE;
+        // line the cover up with the ink: when a space sits before/after the placeholder, move the estimated edge to
+        // the nearest spot where ink starts/ends next to a blank gap
+        const snap = (x0, x1, it, before, nextCh) => {
+          const fs = it.fs, b = pxBox(x0, it.y - 0.2 * fs, x1, it.y + 0.75 * fs);
+          const bg = R.bgAround(b[0], b[1], b[2], b[3]);
+          const ink = (c) => { for (let y = b[1]; y <= b[3]; y++) if (!R.free(c, y, bg)) return true; return false; };
+          const g = Math.max(2, Math.round(0.14 * fs * SCALE)), win = Math.round(0.6 * fs * SCALE);
+          const blank = (c0, c1) => { for (let c = c0; c <= c1; c++) if (ink(c)) return false; return true; };
+          let nx0 = x0, nx1 = x1;
+          if (before == null || /\s/.test(before)) {
+            let best = null;
+            for (let c = b[0] - win; c <= b[0] + win; c++) if (ink(c) && blank(c - g, c - 1) && (best == null || Math.abs(c - b[0]) < Math.abs(best - b[0]))) best = c;
+            if (best != null) nx0 = x0 + (best - b[0]) / SCALE - 0.3;
+          }
+          if (nextCh == null || /\s/.test(nextCh)) {
+            let best = null;
+            for (let c = b[2] - win; c <= b[2] + win; c++) if (ink(c) && blank(c + 1, c + g) && (best == null || Math.abs(c - b[2]) < Math.abs(best - b[2]))) best = c;
+            if (best != null) nx1 = x1 + (best - b[2]) / SCALE + 0.3;
+          }
+          return nx1 > nx0 ? [nx0, nx1] : [x0, x1];
+        };
+
+        const col = (c) => PDFLib.rgb(c[0] / 255, c[1] / 255, c[2] / 255);
+        // free room to the right of a box (px), walking until something is drawn
+        const freeRight = (ib, bg) => {
+          let xr = ib[2] + 1; const maxR = R.toPx(pageW - 18, 0)[0];
+          while (xr < maxR) { let ok = true; for (let y = ib[1]; y <= ib[3]; y++) if (!R.free(xr, y, bg)) { ok = false; break; } if (!ok) break; xr++; }
+          return xr;
+        };
+        const prep = [];
+        for (const h of hits) {
+          found.push(h.key);
+          let [x0, x1, it, whole] = spanX(h.ln, h.a, h.b, wfn);
+          if (!whole) [x0, x1] = snap(x0, x1, it, h.ln.s[h.a - 1], h.ln.s[h.b]);
+          const after = h.ln.s.slice(h.b, h.b + 8);
+          const mn = meaning(h.key, after);
+          if (mn.key === 'item') itemSlots.add(mn.n);
+          const value = valueFor(mn, values), short = value == null ? null : valueFor(mn, values, true);
+          prep.push({ h: h, x0: x0, x1: x1, it: it, value: value == null ? null : clean(value), short: short == null ? null : clean(short), font: fonts[styleOf(it)] });
+        }
+        const done = new Set();
+        // a line with text after its blanks: redraw the blanks and the text after them as one run, so a short answer
+        // doesn't leave a gap ("Travis Cloke , Remote PIC") and a long one pushes the text along instead of shrinking
+        for (const ln of lines) {
+          const ps = prep.filter((q) => q.h.ln === ln);
+          if (!ps.length || !ps.some((q) => q.value != null)) continue;
+          for (const seg of segments(ln, ps)) if (seg && seg.ps.some((q) => q.value != null) && drawSegment(seg)) seg.ps.forEach((q) => done.add(q));
+        }
+        for (const q of prep) {
+          const h = q.h, x0 = q.x0, x1 = q.x1, it = q.it, font = q.font;
+          if (done.has(q)) { if (q.value == null) unfilled.push(label(h.key)); else { filled.push(label(h.key)); phMatches.push({ label: label(h.key), value: q.value, page: p, how: 'placeholder' }); } continue; }
+          const value = q.value;
+          if (value == null) { unfilled.push(label(h.key)); continue; }
+          const fs = it.fs, base = it.y;
+          const cy0 = base - 0.26 * fs, cy1 = base + 0.93 * fs;
+          const cb = pxBox(x0 - 0.4, cy0, x1 + 0.4, cy1);
+          const bg = R.bgAround(cb[0], cb[1], cb[2], cb[3]);
+          const ink = R.inkIn(cb[0], cb[1], cb[2], cb[3], bg);
+          const ib = pxBox(x0, base - 0.2 * fs, x1, base + 0.8 * fs);
+          const xr = freeRight(ib, bg);
+          const rightPt = Math.max(x1, x0 + toPt(xr - ib[0]) - 2.5);
+          const availW = rightPt - x0;
+          let yb = ib[3] + 1; const lb = R.toPx(0, 18)[1];
+          while (yb < lb) { let ok = true; for (let x = ib[0]; x <= xr - 3; x++) if (!R.free(x, yb, bg)) { ok = false; break; } if (!ok) break; yb++; }
+          const roomBelow = toPt(yb - ib[3]);
+          if (typeof process !== "undefined" && process.env.FFDBG) console.log("DBG", h.key, "w", availW.toFixed(1), "below", roomBelow.toFixed(1), "fs", fs);
+          let lay = layout(value, font, fs, availW, roomBelow);
+          if (q.short && (lay.size < 0.85 * fs || /\.\.\.$/.test(lay.lines[lay.lines.length - 1]))) {
+            const l2 = layout(q.short, font, fs, availW, roomBelow);
+            if (l2.size >= lay.size) lay = l2;
+          }
+          pg.drawRectangle({ x: x0 - 0.5, y: cy0, width: (x1 - x0) + 1.0, height: cy1 - cy0, color: col(bg), borderWidth: 0 });
+          lay.lines.forEach((t, i) => { if (t) pg.drawText(t, { x: x0, y: base - i * lay.size * 1.15, size: lay.size, font: font, color: col(ink) }); });
+          filled.push(label(h.key));
+          phMatches.push({ label: label(h.key), value: lay.lines.join(' '), page: p, how: 'placeholder' });
+        }
+        // pieces of a line from its first blank to the end of the text that runs on after its last blank
+        function segments(ln, ps) {
+          ps = ps.slice().sort((a, b) => a.h.a - b.h.a);
+          const fs0 = ps[0].it.fs;
+          const ext = (from, it) => { // how far the text runs on after a blank before the next column starts
+            let end = from, prevIt = it, prevEnd = it.x + it.w;
+            while (end < ln.map.length) {
+              const m = ln.map[end];
+              if (m.it && m.it !== prevIt) {
+                if (m.it.x - prevEnd > (monoOf(prevIt) ? 1.05 : 0.6) * fs0 || Math.abs(m.it.fs - fs0) > 0.25 * fs0 || ruleBetween(prevEnd, m.it.x, m.it)) break;
+                prevIt = m.it; prevEnd = m.it.x + m.it.w;
+              }
+              end++;
+            }
+            return end;
+          };
+          const out = []; let i = 0;
+          while (i < ps.length) {
+            const group = [ps[i]]; let end = ext(ps[i].h.b, ps[i].it); i++;
+            while (i < ps.length && ps[i].h.a < end) { group.push(ps[i]); end = Math.max(end, ext(ps[i].h.b, ps[i].it)); i++; }
+            out.push(segment(ln, group, end));
+          }
+          return out;
+        }
+        function segment(ln, ps, end) {
+          const parts = []; let k = ps[0].h.a, pi = 0;
+          while (k < end) {
+            if (pi < ps.length && ps[pi].h.a === k) { parts.push({ hit: ps[pi] }); k = ps[pi].h.b; pi++; continue; }
+            const m = ln.map[k];
+            if (!m.it) { k++; continue; }
+            const stop = pi < ps.length ? ps[pi].h.a : end;
+            let j = k; while (j < stop && ln.map[j].it === m.it) j++;
+            parts.push({ it: m.it, i0: m.i, i1: m.i + (j - k), text: m.it.str.slice(m.i, m.i + (j - k)) });
+            k = j;
+          }
+          if (!parts.some((x) => !x.hit && x.text.trim())) return null; // nothing after the blanks: the plain way is better
+          for (const x of parts) if (!x.hit && !/^[\x20-\x7E\xA0-\xFF]*$/.test(x.text)) return null;
+          for (const x of parts) if (x.hit && x.hit.value == null && !/^[\x20-\x7E\xA0-\xFF]*$/.test(x.hit.h.ln.s.slice(x.hit.h.a, x.hit.h.b))) return null;
+          return { ln: ln, parts: parts, ps: ps };
+        }
+        function ruleBetween(a, b, it) {
+          if (b - a < 0.3) return false;
+          const bx = pxBox(a, it.y - 0.2 * it.fs, b, it.y + 0.8 * it.fs);
+          const bg = R.bgAround(bx[0], bx[1], bx[2], bx[3]);
+          for (let c = bx[0]; c <= bx[2]; c++) { let n = 0; for (let y = bx[1]; y <= bx[3]; y++) if (!R.free(c, y, bg)) n++; if (n > 0.7 * (bx[3] - bx[1] + 1)) return true; }
+          return false;
+        }
+        function drawSegment(seg) {
+          const parts = seg.parts;
+          const fs = Math.max.apply(null, parts.map((x) => (x.hit ? x.hit.it : x.it).fs));
+          const ys = parts.map((x) => (x.hit ? x.hit.it : x.it).y);
+          const yLo = Math.min.apply(null, ys) - 0.26 * fs, yHi = Math.max.apply(null, ys) + 0.93 * fs;
+          const sx0 = parts[0].hit.x0;
+          const last = parts[parts.length - 1];
+          const sx1 = last.hit ? last.hit.x1 : charX(last.it, last.i1, wfn);
+          const cb = pxBox(sx0 - 0.4, yLo, sx1 + 0.4, yHi);
+          const bg = R.bgAround(cb[0], cb[1], cb[2], cb[3]);
+          const ib = pxBox(sx0, yLo + 0.06 * fs, sx1, yHi - 0.13 * fs);
+          const rightLimit = Math.max(sx1, sx1 + toPt(freeRight(ib, bg) - ib[2]) - 2.5);
+          // colors before anything is drawn
+          for (const x of parts) {
+            const it = x.hit ? x.hit.it : x.it;
+            const a = x.hit ? x.hit.x0 : charX(it, x.i0, wfn), b = x.hit ? x.hit.x1 : charX(it, x.i1, wfn);
+            const bb = pxBox(a, it.y - 0.2 * it.fs, b, it.y + 0.8 * it.fs);
+            x.ink = R.inkIn(bb[0], bb[1], bb[2], bb[3], R.bgAround(bb[0], bb[1], bb[2], bb[3]));
+            x.ox0 = a; x.ox1 = b;
+          }
+          const tryAt = (scale, useShort) => {
+            let delta = 0; const plan = [];
+            for (const x of parts) {
+              if (x.hit && x.hit.value != null) {
+                const t = (useShort && x.hit.short) || x.hit.value;
+                const z = x.hit.it.fs * scale, w = x.hit.font.widthOfTextAtSize(t, z);
+                plan.push({ t: t, x: x.ox0 + delta, y: x.hit.it.y, z: z, font: x.hit.font, ink: x.ink });
+                delta += w - (x.ox1 - x.ox0);
+              } else {
+                const it = x.hit ? x.hit.it : x.it, t = x.hit ? x.hit.h.ln.s.slice(x.hit.h.a, x.hit.h.b) : x.text;
+                const font = fonts[styleOf(it)];
+                // keep the run's own width when its letters fit, so spacing stays as it was
+                plan.push({ t: t, x: x.ox0 + delta, y: it.y, z: it.fs, font: font, ink: x.ink });
+                delta += font.widthOfTextAtSize(t, it.fs) - (x.ox1 - x.ox0);
+              }
+            }
+            return sx1 + delta <= rightLimit + 0.01 ? plan : null;
+          };
+          let plan = null;
+          for (let sc = 1; sc >= 0.85 - 1e-6 && !plan; sc -= 0.025) plan = tryAt(sc, false);
+          if (parts.some((x) => x.hit && x.hit.short)) for (let sc = 1; sc >= 0.7 - 1e-6 && !plan; sc -= 0.025) plan = tryAt(sc, true);
+          for (let sc = 0.85; sc >= 0.7 - 1e-6 && !plan; sc -= 0.025) plan = tryAt(sc, false);
+          if (!plan) return false;
+          pg.drawRectangle({ x: sx0 - 0.5, y: yLo, width: sx1 - sx0 + 1.2, height: yHi - yLo, color: col(bg), borderWidth: 0 });
+          for (const d of plan) if (d.t) pg.drawText(d.t, { x: d.x, y: d.y, size: d.z, font: d.font, color: col(d.ink) });
+          return true;
+        }
+        // ---------- plain forms: a label with a blank beside it or under it ("Pilot Name: ______", a label cell
+        // with an empty cell to its right, a heading over an empty box) ----------
+        if (opts.labels !== false && hits.length < 3) {
+          const used = new Set(hits.map((h) => h.ln));
+          const inkCol = (c, y0, y1, bg) => { let n = 0; for (let y = y0; y <= y1; y++) if (!R.free(c, y, bg)) n++; return n; };
+          const inkRow = (y, x0, x1, bg) => { let n = 0; for (let x = x0; x <= x1; x++) if (!R.free(x, y, bg)) n++; return n; };
+          const takenBoxes = [];
+          const overlaps = (b) => takenBoxes.some((t) => !(b[2] < t[0] || b[0] > t[2] || b[3] < t[1] || b[1] > t[3]));
+          // split a line into runs that belong together (a wide gap or a table line starts a new one)
+          const chunksOf = (ln) => {
+            const out = []; let cur = null, prev = null;
+            for (const it of ln.items) {
+              const brk = !prev || it.x - (prev.x + prev.w) > (monoOf(prev) ? 1.6 : 1.2) * ln.fs || ruleBetween(prev.x + prev.w, it.x, it);
+              if (brk) { cur = { items: [], s: '' }; out.push(cur); } else if (it.x - (prev.x + prev.w) > 0.18 * it.fs) cur.s += ' ';
+              cur.items.push(it); cur.s += it.str; prev = it;
+            }
+            for (const c of out) { c.x0 = c.items[0].x; const l = c.items[c.items.length - 1]; c.x1 = l.x + l.w; c.it = c.items[0]; c.fs = Math.max.apply(null, c.items.map((i) => i.fs)); }
+            return out;
+          };
+          // x where character n of a chunk's string starts (estimate)
+          const chunkX = (c, n) => {
+            let pos = 0;
+            for (let i = 0; i < c.items.length; i++) {
+              const it = c.items[i]; const sp = i > 0 && c.s[pos] === ' ' && !it.str.startsWith(' ') ? 1 : 0;
+              if (sp && n === pos) return c.items[i - 1].x + c.items[i - 1].w;
+              pos += sp;
+              if (n <= pos + it.str.length) return charX(it, n - pos, wfn);
+              pos += it.str.length;
+            }
+            return c.x1;
+          };
+          const tryLabel = (raw) => {
+            const name = raw.replace(/[\s:.?*]+$/, '').trim();
+            if (!/[A-Za-z]/.test(name) || name.length > 48 || name.split(/\s+/).length > 7) return null;
+            if (/[.!]\s/.test(name) || /^\d+[.)]\s/.test(name)) return null; // a sentence or a numbered heading
+            const mn = meaning(name, '');
+            return { name: name, mn: mn };
+          };
+          const place = async (lab, region, it, mode) => {
+            // region: { x0, x1, y (baseline), below (pt of room under the first line) }
+            const bx = pxBox(region.x0, region.y - 0.25 * it.fs, region.x1, region.y + 0.85 * it.fs);
+            if (overlaps(bx)) return;
+            takenBoxes.push(bx);
+            const nice = label(lab.name);
+            if (opts.skip && opts.skip.has(nice)) { skipped.push(nice); return; }
+            const value = lab.mn.key ? valueFor(lab.mn, values) : null;
+            if (value == null || value === '') { leftLabels.push(nice); return; }
+            let text = clean(value); const sh = valueFor(lab.mn, values, true);
+            const font = fonts[it._lblFont || (monoOf(it) ? 'Courier' : 'Helvetica')];
+            const fs = Math.min(it.fs, 11), w = region.x1 - region.x0;
+            let lay = layout(text, font, fs, w, region.below || 0);
+            if (sh && (lay.size < 0.85 * fs || /\.\.\.$/.test(lay.lines[lay.lines.length - 1]))) { const l2 = layout(clean(sh), font, fs, w, region.below || 0); if (l2.size >= lay.size) { lay = l2; text = clean(sh); } }
+            const ink = [20, 20, 20];
+            lay.lines.forEach((t, i) => { if (t) pg.drawText(t, { x: region.x0, y: region.y - i * lay.size * 1.15, size: lay.size, font: font, color: col(ink) }); });
+            filled.push(nice);
+            labelMatches.push({ label: nice, value: text, page: p, how: mode });
+          };
+          for (const ln of lines) {
+            if (used.has(ln)) continue;
+            const chunks = chunksOf(ln);
+            for (let ci = 0; ci < chunks.length; ci++) {
+              const c = chunks[ci], it = c.it, fs = c.fs;
+              const bandBg = () => { const b = pxBox(c.x0, it.y - 0.2 * fs, c.x1, it.y + 0.8 * fs); return R.bgAround(b[0], b[1], b[2], b[3]); };
+              // 1) "Label: ______" or "Label ______" (typed underscores), possibly several on one run
+              const UL = /([A-Za-z][^:_]{0,46}?)\s*:?\s*(_{3,})/g; let m, any = false;
+              while ((m = UL.exec(c.s))) {
+                any = true;
+                const lab = tryLabel(m[1]); if (!lab) continue;
+                const u0 = chunkX(c, m.index + m[0].length - m[2].length), u1 = chunkX(c, m.index + m[0].length);
+                await place(lab, { x0: u0 + 1.5, x1: u1 - 1, y: it.y + 0.18 * fs, below: 0 }, it, 'line');
+              }
+              if (any) continue;
+              // 2) the run is just a label (ends with a colon, or sits alone in a table cell)
+              const colon = /:\s*$/.test(c.s);
+              const lab = tryLabel(c.s);
+              if (!lab) continue;
+              if (!colon && lab.mn.key === undefined) continue;
+              const bg = bandBg();
+              const top = R.toPx(0, it.y + 0.8 * fs)[1], base = R.toPx(0, it.y + 0.05 * fs)[1];
+              const startPx = R.toPx(c.x1, 0)[0] + 2;
+              const nextChunk = chunks[ci + 1];
+              const limitPx = nextChunk ? R.toPx(nextChunk.x0, 0)[0] - 2 : R.toPx(pageW - 18, 0)[0];
+              // empty room to the right on this line (stops at text, a box edge or a table line)
+              let xr = startPx; while (xr < limitPx && inkCol(xr, top, base, bg) === 0) xr++;
+              let region = null, mode = 'beside';
+              const roomPt = toPt(xr - startPx);
+              if (colon && roomPt >= Math.max(4 * fs, 40) && (!nextChunk || xr >= limitPx - 1 || true)) {
+                // is there a drawn line to write on? look just under the baseline
+                let x0 = c.x1 + 0.5 * fs, x1 = R.toPdf(xr, 0)[0] - 3, y = it.y;
+                // a drawn line under the blank: write just above it
+                const lx0 = R.toPx(x0 + 2, 0)[0], lx1 = R.toPx(x1 - 2, 0)[0], by = R.toPx(0, it.y)[1];
+                for (let yy = by - 1; yy <= by + Math.round(0.45 * fs * SCALE); yy++) if (inkRow(yy, lx0, lx1, bg) > 0.6 * (lx1 - lx0)) { y = it.y + 0.22 * fs; break; }
+                region = { x0: x0, x1: x1, y: y, below: 0 };
+              }
+              if (!region && xr < limitPx) {
+                // a table line right after the label: is the next cell empty?
+                const ruleH = inkCol(xr, top, base, bg) + inkCol(xr + 1, top, base, bg);
+                if (ruleH > 0.7 * (base - top + 1)) {
+                  let x2 = xr + 2; while (x2 < limitPx && inkCol(x2, top, base, bg) > 0.7 * (base - top + 1)) x2++;
+                  const cellL = x2; let x3 = cellL; const lim2 = nextChunk ? R.toPx(nextChunk.x0, 0)[0] - 2 : R.toPx(pageW - 10, 0)[0];
+                  while (x3 < lim2 && inkCol(x3, top, base, bg) === 0) x3++;
+                  const w = toPt(x3 - cellL);
+                  if (w >= Math.max(4 * fs, 40) && (x3 >= lim2 || inkCol(x3, top, base, bg) > 0.7 * (base - top + 1) || inkCol(x3 + 1, top, base, bg) > 0.7 * (base - top + 1))) {
+                    region = { x0: R.toPdf(cellL, 0)[0] + 4, x1: R.toPdf(x3, 0)[0] - 4, y: it.y, below: 0 }; mode = 'cell';
+                  }
+                }
+              }
+              if (!region && chunks.length === 1 && lab.mn.key) {
+                // a heading over an empty box
+                const cx = R.toPx(c.x0 + 2, 0)[0];
+                const y0 = R.toPx(0, it.y - 0.3 * fs)[1];
+                let y = y0; const yMax = y0 + Math.round(2.5 * fs * SCALE);
+                while (y < yMax && R.free(cx, y, bg)) y++;
+                if (y < yMax && inkRow(y, cx, cx + Math.round(80 * SCALE), bg) > 70 * SCALE) {
+                  let yt = y; while (yt < y + 8 && !R.free(cx, yt, bg)) yt++;
+                  let yb = yt; const yLim = R.toPx(0, 18)[1];
+                  while (yb < yLim && R.free(cx, yb, bg)) yb++;
+                  const hPt = toPt(yb - yt);
+                  if (hPt >= 1.6 * fs) {
+                    const midY = yt + 3; let L = cx; while (L > 0 && R.free(L, midY, bg)) L--;
+                    let Rr = cx; const maxR = R.toPx(pageW, 0)[0] - 1; while (Rr < maxR && R.free(Rr, midY, bg)) Rr++;
+                    const topPt = R.toPdf(0, yt)[1];
+                    region = { x0: R.toPdf(L, 0)[0] + 5, x1: R.toPdf(Rr, 0)[0] - 5, y: topPt - 1.25 * Math.min(fs, 11), below: hPt - 1.6 * Math.min(fs, 11) };
+                    mode = 'box';
+                  }
+                }
+              }
+              if (region) { const f0 = it; f0._lblFont = monoOf(it) ? 'Courier' : 'Helvetica'; await place(lab, region, f0, mode); }
+            }
+          }
+          // drawn tick boxes: a small empty square just left of "Yes" on a hazard line
+          for (const ln of lines) {
+            for (let i = 0; i < ln.items.length; i++) {
+              const it = ln.items[i];
+              if (!/^\s*(yes|y)\s*$/i.test(it.str)) continue;
+              const row = ln.items.filter((o) => o.x + o.w < it.x - 2).map((o) => o.str).join(' ');
+              const hz = HAZARD.find(([, re]) => re.test(row));
+              if (!hz) continue;
+              const b = pxBox(it.x - 2 * it.fs, it.y - 0.4 * it.fs, it.x - 0.5, it.y + 1.1 * it.fs);
+              const bg = R.bgAround(b[0], b[1], b[2], b[3]);
+              let L = 1e9, Rr = -1, T = 1e9, B = -1;
+              for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) if (!R.free(x, y, bg)) { L = Math.min(L, x); Rr = Math.max(Rr, x); T = Math.min(T, y); B = Math.max(B, y); }
+              if (Rr < 0) continue;
+              const wPt = toPt(Rr - L), hPt = toPt(B - T);
+              if (wPt < 0.5 * it.fs || wPt > 1.5 * it.fs || Math.abs(wPt - hPt) > 0.3 * it.fs) continue;
+              let inner = 0; for (let y = T + 3; y <= B - 3; y++) for (let x = L + 3; x <= Rr - 3; x++) if (!R.free(x, y, bg)) inner++;
+              if (inner > 3) continue; // already ticked or not a box
+              if (!checks[hz[0]]) continue;
+              const font = fonts.HelveticaBold, s2 = hPt * 0.95, xPt = R.toPdf(L, 0)[0] + wPt / 2, yPt = R.toPdf(0, B)[1] + hPt * 0.12;
+              pg.drawText('X', { x: xPt - font.widthOfTextAtSize('X', s2) / 2, y: yPt, size: s2, font: font, color: col([20, 20, 20]) });
+              ticked++;
+            }
+          }
+        }
+        // tick YES only where the map shows the hazard (same rule as the built-in survey: never pre-tick clear)
+        for (const bx of boxes) {
+          const [x0, x1, it] = spanX(bx.ln, bx.a, bx.b, wfn);
+          const row = lines.filter((l) => l.y <= bx.ln.y + 0.5 * bx.ln.fs && l.y >= bx.ln.y - 1.6 * bx.ln.fs)
+            .map((l) => l.items.filter((i2) => i2.x + i2.w < x0 - 2).map((i2) => i2.str).join(' ')).join(' ');
+          const hz = HAZARD.find(([, re]) => re.test(row));
+          if (!hz || !checks[hz[0]]) continue;
+          const cb = pxBox(x0, it.y - 0.2 * it.fs, x1, it.y + 0.8 * it.fs);
+          const bg = R.bgAround(cb[0], cb[1], cb[2], cb[3]); const ink = R.inkIn(cb[0], cb[1], cb[2], cb[3], bg);
+          const font = await fontFor(monoOf(it) ? 'CourierBold' : 'HelveticaBold');
+          const s = Math.min(it.fs, 10), w = font.widthOfTextAtSize('X', s);
+          pg.drawText('X', { x: (x0 + x1) / 2 - w / 2, y: it.y, size: s, font: font, color: PDFLib.rgb(ink[0] / 255, ink[1] / 255, ink[2] / 255) });
+          ticked++;
+        }
+        page.cleanup();
+      }
+    } finally { try { task.destroy(); } catch (e) {} }
+    if (opts.page && opts.addBriefPage) await opts.addBriefPage(PDFLib, doc, helv, opts.page, opts.mapLink);
+    const out = await doc.save();
+    return { bytes: out, found: found, filled: filled, unfilled: uniq(unfilled.concat(leftLabels)), labels: labelMatches, placeholders: phMatches, skipped: skipped, ticked: ticked, itemSlots: itemSlots.size ? Math.max.apply(null, [...itemSlots]) : 0 };
+  }
+
+  // fit text: one line at the template's size, shrinking a little; else wrap into empty space below; else shrink and cut
+  function layout(text, font, fs, w, roomBelow) {
+    const W = (s, z) => font.widthOfTextAtSize(s, z);
+    const minOne = Math.max(5.5, fs * 0.6);
+    const wrapAt = (z) => { const out = []; let cur = ''; for (const wd of text.split(' ')) { const nx = cur ? cur + ' ' + wd : wd; if (W(nx, z) > w && cur) { out.push(cur); cur = wd; } else cur = nx; } if (cur) out.push(cur); return out; };
+    const wrapFits = (z) => { const ls = wrapAt(z); const maxLines = 1 + Math.floor((roomBelow + 0.1 * z) / (z * 1.15)); return ls.length <= maxLines && ls.every((l) => W(l, z) <= w + 0.5) ? ls : null; };
+    // one line at nearly full size, else wrap at nearly full size, else smaller
+    for (let z = fs; z >= fs * 0.85 - 1e-6; z -= 0.25) if (W(text, z) <= w) return { size: z, lines: [text] };
+    for (let z = fs; z >= Math.max(5.5, fs * 0.75) - 1e-6; z -= 0.25) { const ls = wrapFits(z); if (ls) return { size: z, lines: ls }; }
+    for (let z = fs * 0.85; z >= minOne - 1e-6; z -= 0.25) if (W(text, z) <= w) return { size: z, lines: [text] };
+    for (let z = fs * 0.75; z >= 5 - 1e-6; z -= 0.25) { const ls = wrapFits(z); if (ls) return { size: z, lines: ls }; }
+    const z = Math.max(5.5, Math.min(fs, 6)), ls = wrapAt(z), maxLines = Math.max(1, 1 + Math.floor((roomBelow - 0.3 * z) / (z * 1.15)));
+    const keep = ls.slice(0, maxLines); let lastL = keep[keep.length - 1];
+    if (ls.length > maxLines || W(lastL, z) > w) { while (lastL.length > 1 && W(lastL + '...', z) > w) lastL = lastL.slice(0, -1); keep[keep.length - 1] = lastL.trimEnd() + '...'; }
+    return { size: z, lines: keep };
+  }
+  function clean(s) { return String(s == null ? '' : s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/\s+/g, ' ').replace(/[^\x20-\x7E\xA0-\xFF]/g, '').trim(); }
+
+  const api = { docOptions: DOC_OPTS, normKey: normKey, label: label, meaning: meaning, valueFor: valueFor, fillAcro: fillAcro, fillText: fillText, scanText: scanText, buildLines: buildLines, layout: layout };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FormFill = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
@@ -2076,14 +2794,184 @@ function saveBlob(blob, name) {
   document.body.appendChild(a); a.click(); a.remove();
 }
 
+// ---- the pilot's own forms: any PDF (fillable boxes, typed blanks like {pilot_name}, or a plain printed form) ----
+const OwnForm = (() => {
+  const BASE = new URL('lib/pdfjs/', location.href).href;
+  let pdfjsP = null;
+  // the PDF reader is big, so it loads only when someone uses their own form
+  function lib() {
+    if (!pdfjsP) pdfjsP = import(BASE + 'pdf.min.mjs').then((m) => {
+      m.GlobalWorkerOptions.workerSrc = BASE + 'pdf.worker.min.mjs';
+      FormFill.docOptions.standardFontDataUrl = BASE + 'standard_fonts/';
+      return m;
+    }).catch((e) => { pdfjsP = null; throw new Error('the form reader could not load. Check your signal and try again'); });
+    return pdfjsP;
+  }
+  async function boxes(bytes) {
+    try {
+      const d = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+      return { fields: d.getForm().getFields().filter((f) => f instanceof PDFLib.PDFTextField).length, pages: d.getPageCount() };
+    } catch (e) { return { bad: true }; }
+  }
+  const WORKS = 'Forms that work: a plain printed form with labels and blank lines or boxes (like "Pilot Name: ______"), typed blanks in brackets (like {pilot_name} or [CLIENT]), or a fillable PDF.';
+  // a one-line description of a loaded form, so the pilot knows right away whether it will work
+  async function describe(bytes) {
+    const k = await boxes(bytes);
+    if (k.bad) return { ok: false, text: 'That file could not be opened as a PDF. ' + WORKS };
+    if (k.fields) return { ok: true, text: 'a fillable form with ' + k.fields + (k.fields === 1 ? ' box' : ' boxes') };
+    const sc = await FormFill.scanText(await lib(), bytes);
+    if (!sc.chars) return { ok: false, text: 'This PDF looks like a scanned picture with no text in it, so there are no labels to find. Save the form from Word, Google Docs or Canva as a PDF instead. ' + WORKS };
+    if (sc.placeholders.length) {
+      const ex = [...new Set(sc.placeholders)].slice(0, 3).join(', ');
+      return { ok: true, text: sc.placeholders.length + ' typed ' + (sc.placeholders.length === 1 ? 'blank' : 'blanks') + ' (' + ex + (sc.placeholders.length > 3 ? '...' : '') + ')' };
+    }
+    return { ok: true, text: 'a printed form. Blanks are found by their labels when you download' };
+  }
+  async function fill(bytes, values, checks, o) {
+    o = o || {};
+    const k = await boxes(bytes);
+    if (k.bad) throw new Error('that file could not be opened as a PDF');
+    if (k.fields) {
+      const r = await FormFill.fillAcro(PDFLib, fillSheet, bytes, values, o.builtin, o.extra, { skip: o.skip });
+      if (r.matches.length || !o.allowText) return { bytes: r.bytes, kind: 'fields', matches: r.matches, left: r.unfilled, skipped: r.skipped, ticked: 0, itemSlots: 0 };
+    }
+    const extra = o.extra || {};
+    const r = await FormFill.fillText(PDFLib, await lib(), bytes, values, checks, { skip: o.skip, page: extra.page, mapLink: extra.mapLink, addBriefPage: extra.page ? fillSheet.addBriefPage : null });
+    return { bytes: r.bytes, kind: 'text', matches: r.placeholders.concat(r.labels), left: r.unfilled, skipped: r.skipped, ticked: r.ticked, itemSlots: r.itemSlots };
+  }
+  async function pictures(bytes, max) {
+    const pdfjs = await lib();
+    const task = pdfjs.getDocument({ data: bytes.slice(0), isEvalSupported: false, standardFontDataUrl: BASE + 'standard_fonts/' });
+    const pdf = await task.promise; const out = [];
+    try {
+      for (let i = 1; i <= Math.min(pdf.numPages, max); i++) {
+        const pg = await pdf.getPage(i);
+        const vp = pg.getViewport({ scale: 1.25 * Math.min(2, window.devicePixelRatio || 1) });
+        const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        await pg.render({ canvasContext: ctx, canvas: c, viewport: vp }).promise;
+        out.push(c.toDataURL('image/jpeg', 0.85));
+      }
+      return { imgs: out, pages: pdf.numPages };
+    } finally { try { task.destroy(); } catch (e) {} }
+  }
+  const HOW = { line: 'on the line', beside: 'beside the label', cell: 'in the next box', box: 'in the box under it' };
+  // fill, then show what went where before anything saves. Unticking a spot and tapping Update fills it again without it.
+  async function review(box, o) {
+    // o: { run(skip) -> result, name, help, items }
+    const skip = new Set();
+    box.hidden = false;
+    box.innerHTML = '<p>Reading your form and filling it in...</p>';
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    let r;
+    try { r = await o.run(skip); } catch (e) { box.innerHTML = '<p>Could not fill your form: ' + esc(e.message) + '</p>'; return; }
+    async function draw() {
+      if (!r.matches.length) {
+        box.innerHTML = '<h3>Nothing to fill on this form</h3><p>I couldn\'t find anywhere on it that matches the brief.</p><p class="note">' + esc(WORKS) + '</p>' +
+          (r.left.length ? '<p class="note">Spots I found that stay for you to fill: ' + esc(r.left.join(', ')) + '.</p>' : '') +
+          '<div class="btns"><button type="button" class="ghost" data-x="1">Close</button></div>';
+        box.querySelector('[data-x]').onclick = () => { box.hidden = true; };
+        return;
+      }
+      const loose = r.matches.some((m) => HOW[m.how]);
+      const rows = r.matches.map((m, i) => {
+        const where = (HOW[m.how] ? HOW[m.how] : '') + (m.page ? (HOW[m.how] ? ', ' : '') + 'page ' + m.page : '');
+        const body = '<b>' + esc(m.label) + '</b><span class="ffv">' + esc(m.value) + (where ? ' (' + esc(where) + ')' : '') + '</span>';
+        return '<li>' + (m.how === 'placeholder' ? body : '<label class="chk"><input type="checkbox" data-i="' + i + '" checked><span>' + body + '</span></label>') + '</li>';
+      }).join('');
+      const extraNotes = [];
+      if (r.ticked) extraNotes.push('Marked ' + r.ticked + ' Yes ' + (r.ticked === 1 ? 'box' : 'boxes') + ' for hazards a map shows.');
+      if (r.skipped.length) extraNotes.push('Left out because you unticked them: ' + r.skipped.join(', ') + '.');
+      if (o.items && r.itemSlots && o.items > r.itemSlots) extraNotes.push('Your form has room for ' + r.itemSlots + ' line ' + (r.itemSlots === 1 ? 'item' : 'items') + ' and the quote has ' + o.items + ', so the last ' + (o.items - r.itemSlots) + ' are not on it. The total still counts them.');
+      box.innerHTML = '<h3>Check your form before you save it</h3>' +
+        '<p>Filled ' + r.matches.length + (r.matches.length === 1 ? ' spot' : ' spots') + '.' + (loose ? ' Spots found by their label are a looser match, so untick any that landed in the wrong place and tap Update.' : '') + '</p>' +
+        extraNotes.map((t) => '<p class="note">' + esc(t) + '</p>').join('') +
+        '<div class="ffpages" aria-label="Preview of the filled form"><p class="note">Drawing a preview...</p></div>' +
+        '<h4>Filled</h4><ul>' + rows + '</ul>' +
+        (r.left.length ? '<h4>Left blank for you</h4><ul class="ffleft">' + r.left.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' : '') +
+        '<div class="btns"><button type="button" class="primary" data-save="1">Save PDF</button><button type="button" class="ghost" data-upd="1" hidden>Update</button><button type="button" class="ghost" data-x="1">Cancel</button></div>';
+      const upd = box.querySelector('[data-upd]');
+      box.querySelectorAll('input[data-i]').forEach((cb) => { cb.onchange = () => { upd.hidden = ![...box.querySelectorAll('input[data-i]')].some((c) => !c.checked); }; });
+      upd.onclick = async () => {
+        box.querySelectorAll('input[data-i]').forEach((c) => { if (!c.checked) skip.add(r.matches[+c.dataset.i].label); });
+        box.innerHTML = '<p>Filling it again...</p>';
+        try { r = await o.run(skip); } catch (e) { box.innerHTML = '<p>Could not fill your form: ' + esc(e.message) + '</p>'; return; }
+        draw();
+      };
+      box.querySelector('[data-x]').onclick = () => { box.hidden = true; };
+      box.querySelector('[data-save]').onclick = async () => { box.hidden = true; await deliverPdf(r.bytes, o.name, o.help); };
+      const pv = box.querySelector('.ffpages');
+      try {
+        const p = await pictures(r.bytes, 3);
+        pv.innerHTML = p.imgs.map((src, i) => '<img alt="Page ' + (i + 1) + ' of the filled form" src="' + src + '">').join('') +
+          (p.pages > 3 ? '<p class="note">Showing the first 3 of ' + p.pages + ' pages.</p>' : '');
+      } catch (e) { pv.innerHTML = '<p class="note">The preview could not be drawn, but the PDF is ready to save.</p>'; }
+    }
+    await draw();
+  }
+  return { describe, fill, review };
+})();
+
+// values from the brief, by meaning, for the pilot's own forms
+function briefValues() {
+  const L = last || {}, t = L.text || {}, f = L.fra || {}, wx = L.wx || {};
+  const V = (text, num, more) => (text == null || text === '' ? undefined : Object.assign({ text: String(text), num: num == null ? undefined : num }, more || {}));
+  const p = SiteBrief.parseCoords($('loc').value);
+  const town = L.near ? (L.near.match(/ of (.+?),/) || [])[1] : null;
+  const wLine = ((L.brief || []).find(([k]) => k === 'Weather') || [])[1];
+  const kn = (x) => (x == null ? null : Math.round(x));
+  const ceil = L.noLaanc ? null : L.laanc && L.laanc.mode === 'laanc' ? L.gridCeil : L.airspaceClass === 'Class G' ? 400 : null;
+  const v = {
+    pilot: V($('pic').value.trim()), mission_id: V($('mid').value.trim()), client: V($('cli').value.trim()),
+    flight_date: V(t.SS_FlightDate1), today: V(t.SS_SurveyDate), today_if_no_flight: V(t.SS_SurveyDate),
+    coords: V(t.SS_Coordinates), lat: p ? V(p.lat.toFixed(5)) : undefined, lon: p ? V(p.lon.toFixed(5)) : undefined,
+    lz: V(t.SS_PrimaryLaunch_RecoveryPointCoords), county: V(L.county),
+    location: L.near ? { text: L.near, short: town ? 'Near ' + town : L.near } : V(L.county),
+    airspace_class: V(L.airspaceClass),
+    airspace_plain: L.airspacePlain ? { text: L.airspacePlain, short: (L.airspaceClass || '') + (L.noLaanc ? ': no LAANC, DroneZone' : L.laanc && L.laanc.mode === 'laanc' ? ': LAANC' + (L.gridCeil != null ? ' to ' + L.gridCeil + ' ft' : '') : ': no LAANC below 400 ft') } : undefined,
+    laanc_status: V(f.FRA_LaancAuth),
+    grid_ceiling: L.noLaanc ? V('0 ft grid: DroneZone needed') : ceil != null ? V(ceil + ' ft' + (L.airspaceClass === 'Class G' ? ' AGL (Part 107)' : ' (LAANC grid)'), ceil) : undefined,
+    airports: V(t.SS_NearbyAirports), tfr: V(L.tfr && L.tfr.ok ? L.tfr.line : null),
+    power: V(t.SS_OverheadUtilities_Notes), obstacles: V(t.SS_VerticalObstacles_Notes),
+    obstacle_height: V(t.SS_VerticalObstacles_MaxHeight, t.SS_VerticalObstacles_MaxHeight ? parseInt(t.SS_VerticalObstacles_MaxHeight, 10) : null),
+    structures: V(t.SS_Structures_Notes), kp: V(L.kpTxt, L.kpMax != null ? L.kpMax.toFixed(1) : null), interference: V(t.SS_InterferenceSources_Notes),
+    wind: wx.w != null ? V(kn(wx.w) + ' kn' + (wx.dir ? ' from ' + wx.dir : ''), kn(wx.w), { mph: Math.round(wx.w * 1.15078) }) : undefined,
+    gust: wx.gu != null ? V(kn(wx.gu) + ' kn', kn(wx.gu), { mph: Math.round(wx.gu * 1.15078) }) : undefined,
+    wind_dir: V(wx.dir), temp: wx.tf != null ? V(Math.round(wx.tf) + '°F', Math.round(wx.tf)) : undefined,
+    vis: wx.vis != null ? V((wx.vis >= 10 ? '10+' : wx.vis.toFixed(1)) + ' SM', wx.vis >= 10 ? '10+' : wx.vis.toFixed(1)) : undefined,
+    cloud_ceiling: wx.cig != null ? V(wx.cig === 'none' ? 'None' : wx.cig + ' ft', wx.cig === 'none' ? 'None' : wx.cig) : undefined,
+    rain: wx.pop != null ? V(Math.round(wx.pop) + '%', Math.round(wx.pop)) : undefined,
+    sky: wx.sky != null ? V(Math.round(wx.sky) + '% cover', Math.round(wx.sky)) : undefined,
+    weather: V(wLine ? wLine.replace(/ \([^()]*(\([^()]*\)[^()]*)*\)$/, '') : null),
+    sunrise: V(L.sunrise), sunset: V(L.sunset), brief_time: V(L.stamp),
+    notes: V(f.FRA_Notes || t.SS_Notes)
+  };
+  Object.keys(v).forEach((k) => { if (v[k] === undefined) delete v[k]; });
+  return v;
+}
+function briefChecks() {
+  const c = (last && last.check) || {};
+  return { power: !!c.SS_OverheadUtilities_Present, obstacles: !!c.SS_VerticalObstacles_Present, structures: !!c.SS_Structures_Present, interference: !!c.SS_InterferenceSources_Present };
+}
+const SS_EXTRA = () => ({ page: last.page, mapLink: { url: last.mapUrl, field: 'SS_Coordinates', label: 'Map' }, overflow: { SS_OverheadUtilities_Notes: 'SS_OverheadUtilities_Notes_2', SS_VerticalObstacles_Notes: 'SS_VerticalObstacles_Notes_2', SS_Structures_Notes: 'SS_Structures_Notes_2', SS_People_Notes: 'SS_People_Notes_2', SS_InterferenceSources_Notes: 'SS_InterferenceSources_Notes_2', SS_NearbyAirports: 'SS_NearbyAirports_2' } });
+
 async function download(kind) {
   if (!last) return;
   const isSS = kind === 'ss';
-  const bytes = tpl[kind] || b64(TPL[kind]);
-  const r = await fillSheet(PDFLib, bytes, isSS ? last.text : last.fra, isSS ? last.check : last.fraCheck,
-    isSS ? { page: last.page, mapLink: { url: last.mapUrl, field: 'SS_Coordinates', label: 'Map' }, overflow: { SS_OverheadUtilities_Notes: 'SS_OverheadUtilities_Notes_2', SS_VerticalObstacles_Notes: 'SS_VerticalObstacles_Notes_2', SS_Structures_Notes: 'SS_Structures_Notes_2', SS_People_Notes: 'SS_People_Notes_2', SS_InterferenceSources_Notes: 'SS_InterferenceSources_Notes_2', SS_NearbyAirports: 'SS_NearbyAirports_2' } } : {});
-  if (r.missing.length) alert('These fields were not in the sheet you loaded, so they were skipped:\n' + r.missing.join(', '));
   const name = (isSS ? 'Site_Survey_' : 'Risk_Assessment_') + lastName + '.pdf';
+  $('dlHelp').hidden = true;
+  if (tpl[kind]) {
+    // the pilot's own form: fill by meaning, then let them check it before it saves
+    const bytes = tpl[kind];
+    await OwnForm.review($('ffReview'), {
+      name: name, help: $('dlHelp'),
+      run: (skip) => OwnForm.fill(bytes, briefValues(), briefChecks(), { skip: skip, allowText: true,
+        builtin: { text: isSS ? last.text : last.fra, check: isSS ? last.check : last.fraCheck }, extra: isSS ? SS_EXTRA() : {} })
+    });
+    return;
+  }
+  $('ffReview').hidden = true;
+  const r = await fillSheet(PDFLib, b64(TPL[kind]), isSS ? last.text : last.fra, isSS ? last.check : last.fraCheck, isSS ? SS_EXTRA() : {});
   await deliverPdf(r.bytes, name, $('dlHelp'));
 }
 // save a finished PDF: in-app browsers get help to open the real browser, iPhone home-screen apps get the share sheet
@@ -2110,12 +2998,32 @@ async function deliverPdf(bytes, name, help) {
 $('dlSS').onclick = () => download('ss').catch((e) => alert('Could not fill the sheet: ' + e.message));
 $('dlFRA').onclick = () => download('fra').catch((e) => alert('Could not fill the sheet: ' + e.message));
 
+// loading an own form: say right away what was found in it, or why it won't work
+async function loadOwnForm(input, onDone) {
+  const f = input.files[0]; if (!f) return;
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  onDone({ text: 'Reading ' + f.name + '...' });
+  let d; try { d = await OwnForm.describe(bytes); } catch (e) { d = { ok: true, text: 'a PDF (it could not be checked just now: ' + e.message + ')' }; }
+  if (!d.ok) { input.value = ''; onDone({ text: f.name + ': ' + d.text, bad: true }); return; }
+  onDone({ bytes: bytes, name: f.name, text: d.text });
+}
+function ownStatus(el, msgs, onReset) {
+  el.innerHTML = msgs.filter(Boolean).map((m) => '<p' + (m.bad ? ' class="bad"' : '') + '>' + esc(m.line) + (m.reset ? ' <button type="button" class="linkbtn" data-reset="' + m.reset + '">Use the built-in one</button>' : '') + '</p>').join('');
+  el.querySelectorAll('[data-reset]').forEach((b) => { b.onclick = () => onReset(b.dataset.reset); });
+}
+const tplMsg = {};
+function showTplStatus() {
+  ownStatus($('tplStatus'), [tplMsg.ss, tplMsg.fra], (k) => { tpl[k] = null; $(k === 'ss' ? 'fSS' : 'fFRA').value = ''; tplMsg[k] = null; $('ffReview').hidden = true; showTplStatus(); });
+  $('dlSS').textContent = tpl.ss ? 'Fill my Site Survey' : 'Download Site Survey';
+  $('dlFRA').textContent = tpl.fra ? 'Fill my Risk Assessment' : 'Download Risk Assessment';
+}
 for (const [id, key] of [['fSS', 'ss'], ['fFRA', 'fra']]) {
-  $(id).onchange = async (ev) => {
-    const f = ev.target.files[0]; if (!f) return;
-    tpl[key] = new Uint8Array(await f.arrayBuffer());
-    $('tplStatus').textContent = 'Using ' + f.name + ' for the ' + (key === 'ss' ? 'Site Survey' : 'Risk Assessment') + '.';
-  };
+  $(id).onchange = () => loadOwnForm($(id), (r) => {
+    const what = key === 'ss' ? 'Site Survey' : 'Risk Assessment';
+    if (r.bytes) { tpl[key] = r.bytes; tplMsg[key] = { line: 'Using ' + r.name + ' for the ' + what + ': ' + r.text + '.', reset: key }; }
+    else { if (r.bad) tpl[key] = null; tplMsg[key] = { line: r.text, bad: r.bad }; }
+    $('ffReview').hidden = true; showTplStatus();
+  });
 }
 // ---- price quote: preset lines by job type, prices typed by the pilot; makes a PDF, charges nothing ----
 const Quote = (() => {
@@ -2203,7 +3111,7 @@ const Quote = (() => {
   $('qAdd').onclick = () => { addLine('', 'each', false).querySelector('.qd').focus(); totals(); };
   $('qTax').oninput = totals;
   $('qClear').onclick = () => { $('qLines').querySelectorAll('.qp').forEach((i) => { i.value = ''; }); totals(); };
-  $('qPdf').onclick = () => makePdf().catch((e) => { $('qHelp').classList.add('dlhelp'); $('qHelp').innerHTML = '<p>Could not make the PDF: ' + esc(e.message) + '</p>'; $('qHelp').hidden = false; });
+  $('qPdf').onclick = () => makePdf().catch((e) => { $('qReview').hidden = true; $('qHelp').classList.add('dlhelp'); $('qHelp').innerHTML = '<p>Could not make the PDF: ' + esc(e.message) + '</p>'; $('qHelp').hidden = false; });
 
   // Helvetica in pdf-lib only knows WinAnsi characters, so swap or drop anything else
   const clean = (s) => String(s || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[^\x20-\x7E\xA0-\xFF\n]/g, '');
@@ -2230,6 +3138,8 @@ const Quote = (() => {
     const items = t.ls.filter((l) => l.desc || l.hasPrice);
     if (!items.length) throw new Error('add at least one line');
     const missing = items.filter((l) => !l.hasPrice).length;
+    if (qTpl) return ownQuote(t, items);
+    $('qReview').hidden = true;
     const { PDFDocument, StandardFonts, rgb } = PDFLib;
     const doc = await PDFDocument.create();
     const F = await doc.embedFont(StandardFonts.Helvetica), B = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -2298,6 +3208,39 @@ const Quote = (() => {
       $('qHelp').appendChild(n); $('qHelp').hidden = false;
     }
   }
+  // the pilot's own quote form, filled from this card (and the brief, where the form asks for it)
+  let qTpl = null;
+  const fileName = () => 'Quote_' + (($('qNo').value.trim() || 'draft') + ($('qCust').value.trim() ? '_' + $('qCust').value.trim() : '')).replace(/[^\w.-]+/g, '_').slice(0, 80) + '.pdf';
+  function qValues(t, items) {
+    const V = (x) => (x ? { text: String(x) } : undefined);
+    const v = last ? briefValues() : {};
+    delete v.notes; delete v.client; delete v.location; delete v.flight_date; delete v.today_if_no_flight;
+    Object.assign(v, {
+      biz: V($('qBiz').value.trim()), pilot: V($('qMe').value.trim() || $('pic').value.trim()), phone: V($('qPhone').value.trim()), email: V($('qEmail').value.trim()),
+      client: V($('qCust').value.trim()), client_company: V($('qCustCo').value.trim()), client_contact: V($('qCustContact').value.trim()),
+      location: V($('qSite').value.trim()), quote_no: V($('qNo').value.trim()), valid_until: V(fmtDate($('qValid').value)),
+      flight_date: V(fmtDate($('qJobDate').value)), today: V(fmtDate(iso(new Date()))), job_type: V($('qType').selectedOptions[0].textContent),
+      subtotal: V(money(t.sub)), tax_rate: V((t.rate || 0) + '%'), tax: V(money(t.tax)), total: V(money(t.total)), notes: V($('qNotes').value.trim()),
+      items: items.map((l) => ({ desc: l.desc || '-', qty: String(+l.qty.toFixed(3)), unit: l.unit, rate: l.hasPrice ? money(l.price) : '-', total: l.hasPrice ? money(l.amt) : '-' }))
+    });
+    Object.keys(v).forEach((k) => { if (v[k] === undefined) delete v[k]; });
+    return v;
+  }
+  async function ownQuote(t, items) {
+    $('qHelp').hidden = true;
+    const bytes = qTpl.bytes;
+    await OwnForm.review($('qReview'), { name: fileName(), help: $('qHelp'), items: items.length,
+      run: (skip) => OwnForm.fill(bytes, qValues(t, items), {}, { skip: skip, allowText: true }) });
+  }
+  function qStatus(m) {
+    ownStatus($('qTplStatus'), [m], () => { qTpl = null; $('fQuote').value = ''; $('qReview').hidden = true; qStatus(null); });
+    $('qPdf').textContent = qTpl ? 'Fill my quote form' : 'Download quote PDF';
+  }
+  $('fQuote').onchange = () => loadOwnForm($('fQuote'), (r) => {
+    if (r.bytes) { qTpl = r; qStatus({ line: 'Using ' + r.name + ': ' + r.text + '.', reset: 'q' }); }
+    else { if (r.bad) qTpl = null; qStatus({ line: r.text, bad: r.bad }); }
+    $('qReview').hidden = true;
+  });
   return { refresh() { if (started && !$('quote').hidden) fillFromBrief(false); } };
 })();
 
@@ -2322,7 +3265,7 @@ const Quote = (() => {
       device: [os, model].filter(Boolean).join(', '), browser: br, inApp: IAB_NAME || 'no', installed: installed ? 'yes' : 'no',
       screen: screen.width + 'x' + screen.height + ' @' + (window.devicePixelRatio || 1) + 'x', viewport: innerWidth + 'x' + innerHeight,
       lang: navigator.language || '', tz: (Intl.DateTimeFormat().resolvedOptions().timeZone) || '', online: navigator.onLine ? 'yes' : 'no',
-      url: location.href.slice(0, 900), checks: last ? (failed.join(', ') || 'none') : 'no brief built yet', version: 'drone-site-brief-v7', ua: ua.slice(0, 900)
+      url: location.href.slice(0, 900), checks: last ? (failed.join(', ') || 'none') : 'no brief built yet', version: 'drone-site-brief-v9', ua: ua.slice(0, 900)
     };
   }
   $('fb').addEventListener('submit', async (e) => {
