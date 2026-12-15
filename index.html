@@ -2262,12 +2262,20 @@ footer a{color:var(--muted)}
           const h = q.h, x0 = q.x0, x1 = q.x1, it = q.it, font = q.font;
           if (done.has(q)) { if (q.value == null) unfilled.push(label(h.key)); else { filled.push(label(h.key)); phMatches.push({ label: label(h.key), value: q.value, page: p, how: 'placeholder' }); } continue; }
           const value = q.value;
-          if (value == null) { unfilled.push(label(h.key)); continue; }
           const fs = it.fs, base = it.y;
           const cy0 = base - 0.26 * fs, cy1 = base + 0.93 * fs;
           const cb = pxBox(x0 - 0.4, cy0, x1 + 0.4, cy1);
           const bg = R.bgAround(cb[0], cb[1], cb[2], cb[3]);
           const ink = R.inkIn(cb[0], cb[1], cb[2], cb[3], bg);
+          if (value == null) {
+            unfilled.push(label(h.key));
+            // nothing to put there: swap the typed name for a plain blank line to write on
+            if (opts.blankLeft !== false) {
+              pg.drawRectangle({ x: x0 - 0.5, y: cy0, width: (x1 - x0) + 1.0, height: cy1 - cy0, color: col(bg), borderWidth: 0 });
+              blankLine(x0, x1, base, fs, ink);
+            }
+            continue;
+          }
           const ib = pxBox(x0, base - 0.2 * fs, x1, base + 0.8 * fs);
           const xr = freeRight(ib, bg);
           const rightPt = Math.max(x1, x0 + toPt(xr - ib[0]) - 2.5);
@@ -2287,6 +2295,10 @@ footer a{color:var(--muted)}
           phMatches.push({ label: label(h.key), value: lay.lines.join(' '), page: p, how: 'placeholder' });
         }
         // pieces of a line from its first blank to the end of the text that runs on after its last blank
+        function blankLine(a, b, y, fs, ink) {
+          const w = Math.max(b - a, 2.2 * fs);
+          pg.drawLine({ start: { x: a + 0.5, y: y - 0.18 * fs }, end: { x: a + w - 0.5, y: y - 0.18 * fs }, thickness: Math.max(0.4, 0.05 * fs), color: col(ink), opacity: 0.6 });
+        }
         function segments(ln, ps) {
           ps = ps.slice().sort((a, b) => a.h.a - b.h.a);
           const fs0 = ps[0].it.fs;
@@ -2361,6 +2373,9 @@ footer a{color:var(--muted)}
                 const z = x.hit.it.fs * scale, w = x.hit.font.widthOfTextAtSize(t, z);
                 plan.push({ t: t, x: x.ox0 + delta, y: x.hit.it.y, z: z, font: x.hit.font, ink: x.ink });
                 delta += w - (x.ox1 - x.ox0);
+              } else if (x.hit && opts.blankLeft !== false) {
+                // a typed name with nothing to put in it becomes a blank line of the same width
+                plan.push({ t: '', blank: true, x: x.ox0 + delta, x1: x.ox1 + delta, y: x.hit.it.y, z: x.hit.it.fs, ink: x.ink });
               } else {
                 const it = x.hit ? x.hit.it : x.it, t = x.hit ? x.hit.h.ln.s.slice(x.hit.h.a, x.hit.h.b) : x.text;
                 const font = fonts[styleOf(it)];
@@ -2377,7 +2392,7 @@ footer a{color:var(--muted)}
           for (let sc = 0.85; sc >= 0.7 - 1e-6 && !plan; sc -= 0.025) plan = tryAt(sc, false);
           if (!plan) return false;
           pg.drawRectangle({ x: sx0 - 0.5, y: yLo, width: sx1 - sx0 + 1.2, height: yHi - yLo, color: col(bg), borderWidth: 0 });
-          for (const d of plan) if (d.t) pg.drawText(d.t, { x: d.x, y: d.y, size: d.z, font: d.font, color: col(d.ink) });
+          for (const d of plan) { if (d.blank) blankLine(d.x, d.x1, d.y, d.z, d.ink); else if (d.t) pg.drawText(d.t, { x: d.x, y: d.y, size: d.z, font: d.font, color: col(d.ink) }); }
           return true;
         }
         // ---------- plain forms: a label with a blank beside it or under it ("Pilot Name: ______", a label cell
