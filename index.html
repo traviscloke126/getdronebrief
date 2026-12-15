@@ -3565,7 +3565,7 @@ const Quote = (() => {
       device: [os, model].filter(Boolean).join(', '), browser: br, inApp: IAB_NAME || 'no', installed: installed ? 'yes' : 'no',
       screen: screen.width + 'x' + screen.height + ' @' + (window.devicePixelRatio || 1) + 'x', viewport: innerWidth + 'x' + innerHeight,
       lang: navigator.language || '', tz: (Intl.DateTimeFormat().resolvedOptions().timeZone) || '', online: navigator.onLine ? 'yes' : 'no',
-      url: location.href.slice(0, 900), checks: last ? (failed.join(', ') || 'none') : 'no brief built yet', version: 'drone-site-brief-v9', ua: ua.slice(0, 900)
+      url: location.href.slice(0, 900), checks: last ? (failed.join(', ') || 'none') : 'no brief built yet', version: 'drone-site-brief-v10', ua: ua.slice(0, 900)
     };
   }
   $('fb').addEventListener('submit', async (e) => {
