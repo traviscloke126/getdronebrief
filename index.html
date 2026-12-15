@@ -1934,37 +1934,39 @@ footer a{color:var(--muted)}
     [/\b(laanc|auth|authorization|waiver|coa)\b.*\b(id|number|ref|reference|code|key)\b/, null],
     [/\b(rth|return to home|home alt)\b/, null],
     [/\b(tfr|tfrs|notam|notams)\b/, 'tfr'],
-    [/\b(traffic|crowd|people|participants|non participants|bystanders?|livestock|ground risk|owner|landowner|neighbor)\b/, null],
-    [/\b(score|rating|risk|level|severity|likelihood|status|description|overview|compass|cal|calibration|battery|batteries|prop|props|firmware)\b/, null],
-    [/\b(phone|tel|telephone|mobile|cell)\b/, (k) => /\b(client|customer)\b/.test(k) ? 'client_contact' : 'phone'],
+    [/\b(traffic|crowd|people|participants|non participants|bystanders?|livestock|ground risk|owner|landowner|neighbor)\b/, (k) => /\b(client|customer)\b/.test(k) && !/\b(phone|tel|telephone|mobile|cell|email)\b/.test(k) ? 'client' : null],
+    [/\b(score|rating|risk|level|severity|likelihood|mitigation|mitigated|status|description|overview|compass|cal|calibration|battery|batteries|prop|props|firmware)\b/, (k) => /^(laanc|airspace|authorization|auth|laanc authorization|laanc auth) status$/.test(k) ? (/airspace/.test(k) ? 'airspace_plain' : 'laanc_status') : /\b(site|area|launch|location)\b.*\bnotes?\b/.test(k) ? 'notes' : null],
+    [/\b(phone|tel|telephone|mobile|cell)\b/, (k) => /\b(site|property|owner|landowner|emergency|poc|onsite|on site)\b/.test(k) ? null : /\b(client|customer)\b/.test(k) ? 'client_contact' : 'phone'],
     [/\b(email|e mail)\b/, (k) => /\b(client|customer)\b/.test(k) ? 'client_contact' : 'email'],
     [/\b(client|customer)\b.*\b(contact|attn|attention|rep)\b|\battn\b|\battention\b/, 'client_contact'],
     [/\b(client|customer)\b.*\b(company|org|organization|farm|business)\b/, 'client_company'],
     [/\b(quote|proposal|estimate|invoice|bid)\b.*\b(number|no|num|id|ref)\b/, 'quote_no'],
-    [/\b(mission|job|dispatch|work order|wo|flight|project|tracking|ticket|task|order)\b.*\b(id|number|no|num|ref|reference|code)\b|\bjob ref\b|^(job|mission|dispatch)$/, 'mission_id'],
+    [/\b(mission|job|dispatch|work order|wo|flight|project|tracking|ticket|task|order)\b.*\b(id|number|no|num|ref|reference|code)\b|\bjob ref\b|^(job|mission|dispatch)$|\b(mission|job) name\b/, 'mission_id'],
     [/\b(client|customer|prepared for|bill to|requested by)\b/, 'client'],
     [/\b(company|business|firm|provider|operator company|organization|org)\b/, 'biz'],
     [/\b(expir\w*|valid until|valid thru|valid through|good until|good thru|expires)\b/, 'valid_until'],
-    [/\b(issue|issued|quote|proposal|prepared|report|brief|briefing|survey|today|current|created|document)\b.*\b(date|day)\b/, 'today'],
+    [/\b(issue|issued|quote|proposal|prepared|report|brief|briefing|survey|today|current|created|document|inspection|inspected|recon|reconnaissance|visit|assessment|assessed)\b.*\b(date|day)\b/, 'today'],
     [/\b(brief|briefing|pulled|report|prepared)\b.*\btime\b/, 'brief_time'],
     [/\b(flight|scheduled|schedule|mission|planned|operation|ops|job|service|shoot|launch)\b.*\b(date|window|day)\b|^date of flight\b/, 'flight_date'],
     [/^(date|dates)$/, 'flight_date'],
     [/\b(pilot|pic|rpic|remote pic|crew chief|operator|flown by|my name|your name)\b/, 'pilot'],
     [/\b(primary lz|lz|launch|takeoff|take off|recovery|home point|landing zone)\b/, 'lz'],
     [/^(lat|latitude)$/, 'lat'], [/^(lon|lng|long|longitude)$/, 'lon'],
-    [/\b(lat lon|latlon|lat long|latlong|lat lng|gps|coord|coords|coordinates|geo|location coords)\b/, 'coords'],
+    [/\b(lat lon|latlon|lat long|latlong|lat lng|latitude longitude|lat longitude|gps|coord|coords|coordinates|geo|location coords)\b/, 'coords'],
     [/\bcounty\b/, 'county'],
     [/\b(sub ?total)\b/, 'subtotal'],
     [/\btax\b.*\b(rate|pct|percent)\b/, 'tax_rate'],
     [/\btax\b/, 'tax'],
     [/\b(grand total|total|amount due|balance due|total due)\b/, 'total'],
     [/\b(cloud|sky)\b.*\b(ceiling|base|bases)\b|^ceiling( ft)?$|\bcig\b/, 'cloud_ceiling'],
-    [/\b(max alt|max altitude|grid|laanc ceiling|facility map|altitude limit|alt limit|max agl|ceiling)\b/, 'grid_ceiling'],
+    [/\b(airspace|class)\b.*\b(ceiling|laanc)\b/, 'airspace_plain'],
+    [/\b(max alt|max altitude|grid|laanc ceiling|facility map|altitude limit|alt limit|max agl|ceiling)\b|\bmax\b.*\b(alt|altitude)\b/, 'grid_ceiling'],
     [/\bairspace\b.*\b(summary|status|notes|plain|details|info|laanc|description)\b/, 'airspace_plain'],
     [/\b(airspace|class)\b/, 'airspace_class'],
     [/\b(laanc|authorization|auth)\b/, 'laanc_status'],
     [/\b(airport|airports|airfield|airfields|aerodrome|heliport|heliports)\b/, 'airports'],
     [/\b(tfr|tfrs|notam|notams)\b/, 'tfr'],
+    [/\b(obstacle|obstacles|tower|towers|hazard|hazards)\b.*\b(power|powerlines?|wires?|lines)\b|\b(power|powerlines?|wires?)\b.*\b(obstacles?|towers?|hazards?)\b/, 'hazards'],
     [/\b(power|powerline|powerlines|wire|wires|utility|utilities|transmission)\b/, 'power'],
     [/\b(tallest|max height|obstacle height|max obstacle|highest)\b/, 'obstacle_height'],
     [/\b(obstacle|obstacles|tower|towers|vertical)\b/, 'obstacles'],
@@ -1980,8 +1982,8 @@ footer a{color:var(--muted)}
     [/\b(sky|cloud cover|clouds)\b/, 'sky'],
     [/\b(weather|wx|forecast|conditions|metar)\b/, 'weather'],
     [/\bsunrise\b/, 'sunrise'], [/\bsunset\b/, 'sunset'],
-    [/\b(project title|project name|job type|service type|job title|project|service|scope)\b/, 'job_type'],
-    [/\b(site|location|address|target|place|area|field|property|city|town)\b/, (k) => /\b(description|overview|details|summary|notes|conditions|contact|owner)\b/.test(k) ? null : 'location'],
+    [/\b(project title|project name|job type|service type|job title|project|service|scope)\b/, (k) => /\b(location|address|site|place|area)\b/.test(k) ? 'location' : 'job_type'],
+    [/\b(site|location|address|target|place|area|field|property|city|town)\b/, (k) => /\b(notes|note|remarks|comments)\b/.test(k) ? 'notes' : /\b(description|overview|details|summary|conditions|contact|owner|street|parcel)\b/.test(k) ? null : 'location'],
     [/\b(notes|note|remarks|comments|mitigation|terms)\b/, 'notes']
   ];
   // item rows in a price table: ITEM_1_DESC, line2Qty, service_3_rate ...
@@ -2002,9 +2004,9 @@ footer a{color:var(--muted)}
     if (m) { const part = itemPart(m[2].trim()); return part ? { key: 'item', n: +m[1], part: part } : { key: null }; }
     m = k.match(/^(desc|description|qty|quantity|rate|price|unit price|amount|total|line total)\s*(\d{1,2})$/);
     if (m) { const part = itemPart(m[1]); if (part) return { key: 'item', n: +m[2], part: part }; }
-    let key;
+    let key, hit;
     for (const [re, to] of RULES) {
-      if (re.test(k)) { key = typeof to === 'function' ? to(k) : to; break; }
+      if (re.test(k)) { key = typeof to === 'function' ? to(k) : to; hit = re; break; }
     }
     if (key === undefined) return { key: null };
     // a unit right in the name (MAX_ALT_FT) or printed just after the blank ({wind_speed} kt) asks for the bare number
@@ -2013,7 +2015,20 @@ footer a{color:var(--muted)}
     if (!unit) { const pm = String(raw).match(/\(([^)]*)\)/); if (pm) { const u = normKey(pm[1].replace(/°\s*F/i, 'f')).split(' ')[0]; if (UNIT_WORDS[u]) unit = UNIT_WORDS[u]; } }
     const a = String(after || '').match(/^\s*(°\s*F|°|ft\b|feet\b|kts?\b|knots\b|kn\b|mph\b|sm\b|mi\b|%)/i);
     if (a) unit = /°/.test(a[1]) ? 'f' : UNIT_WORDS[a[1].toLowerCase().replace(/[^a-z%]/g, '')] || (a[1] === '%' ? 'pct' : unit);
-    return { key: key, unit: unit, k: k };
+    return { key: key, unit: unit, k: k, re: hit };
+  }
+  // a printed label is a looser match than a typed name: when most of its words have nothing to do with the
+  // value it matched ("Client schedule pressure / VLOS maintenance" is a risk row, not the client), leave it blank
+  const FILLER = new Set('name names number no num of the and or for to in at by on a an remote command primary main your full print printed info information local est estimated ft feet agl msl distance nearest closest set max maximum current planned scheduled actual details mi miles nm site job mission project flight active here this additional other general'.split(' '));
+  function sure(mn) {
+    if (!mn || !mn.key || !mn.re || mn.key === 'item') return true;
+    const words = mn.k.split(' ').filter(Boolean);
+    const cov = new Set();
+    for (const re of [mn.re].concat(RULES.filter((r) => r[1] === mn.key).map((r) => r[0]))) {
+      const g = new RegExp(re.source, 'g'); let m;
+      while ((m = g.exec(mn.k))) { m[0].split(' ').forEach((w) => cov.add(w)); if (!m[0]) g.lastIndex++; }
+    }
+    return words.filter((w) => !cov.has(w) && !FILLER.has(w) && !ACRO.test(w)).length <= 2;
   }
 
   // values: { key: { text, num, mph } } ; items: [{ desc, qty, unit, rate, total }]
@@ -2026,6 +2041,10 @@ footer a{color:var(--muted)}
       return v == null ? '' : String(v);
     }
     let v = values[mn.key];
+    if (!v && mn.key === 'hazards') {
+      const parts = [['Power', values.power], ['Obstacles', values.obstacles], ['Structures', values.structures]].filter((x) => x[1] && x[1].text);
+      if (parts.length) v = { text: parts.map((x) => x[0] + ': ' + x[1].text).join('; ') };
+    }
     if (!v && mn.key === 'today' && values.flight_date && /issue|quote|proposal/.test(mn.k || '') === false) v = null;
     if (!v && mn.key === 'flight_date') v = values.today_if_no_flight;
     if (!v && mn.key === 'location') v = values.county;
@@ -2068,7 +2087,7 @@ footer a{color:var(--muted)}
   // ---------- typed placeholders ----------
   const PH = /\{\{\s*([A-Za-z][\w .\/#-]{0,48}?)\s*\}\}|<<\s*([A-Za-z][\w .\/#-]{0,48}?)\s*>>|«\s*([A-Za-z][\w .\/#-]{0,48}?)\s*»|\{\s*([A-Za-z][\w .\/#-]{0,48}?)\s*\}|\[\s*([A-Za-z][\w .\/#-]{1,48}?)\s*\]/g;
   const BOX = /(\[\s*\]|\(\s*\)|☐|□)\s*(YES|Y|PRESENT)\b/gi;
-  const HAZARD = [['power', /power|wire|utilit|transmission/i], ['obstacles', /tower|tree|crane|obstacle|vertical/i], ['structures', /structure|building/i], ['interference', /interference|\brf\b|magnetic|emi\b/i]];
+  const HAZARD = [['power', /power|wire|utilit|transmission/i], ['obstacles', /tower|crane|mast|antenna|obstacle|vertical/i], ['structures', /structure|building|silo|tree/i], ['interference', /interference|\brf\b|magnetic|emi\b/i]];
 
   function uniq(a) { return a.filter((x, i) => a.indexOf(x) === i); }
 
@@ -2403,6 +2422,167 @@ footer a{color:var(--muted)}
           const inkRow = (y, x0, x1, bg) => { let n = 0; for (let x = x0; x <= x1; x++) if (!R.free(x, y, bg)) n++; return n; };
           const takenBoxes = [];
           const overlaps = (b) => takenBoxes.some((t) => !(b[2] < t[0] || b[0] > t[2] || b[3] < t[1] || b[1] > t[3]));
+          // "______ / Pilot (print name)": the line to write on sits just over the label
+          const overLabel = (c, next, lb, bg) => {
+            const fs = c.fs;
+            const wx0 = R.toPx(c.x0 + 1, 0)[0], wx1 = R.toPx(Math.min(c.x0 + 30, next ? next.x0 - 4 : pageW), 0)[0];
+            let yr = -1;
+            for (let y = lb[1] - 1; y >= lb[1] - Math.round(1.2 * fs * SCALE); y--) {
+              const n = inkRow(y, wx0, wx1, bg);
+              if (n >= 0.85 * (wx1 - wx0 + 1)) { yr = y; break; }
+              if (n > 0) return null;
+            }
+            if (yr < 0) return null;
+            let top = yr - 1; while (top > yr - 6 && !R.free(wx0 + 2, top, bg)) top--;
+            // empty writing room over the line
+            const need = Math.round(1.6 * fs * SCALE);
+            for (let y = top; y >= top - need; y--) if (inkRow(y, wx0, wx1, bg) > 0) return null;
+            let L = wx0, Rr = wx0; while (L > 0 && !R.free(L - 1, yr, bg)) L--; while (Rr < R.toPx(pageW, 0)[0] - 1 && !R.free(Rr + 1, yr, bg)) Rr++;
+            if (next) Rr = Math.min(Rr, R.toPx(next.x0 - 3, 0)[0]);
+            if (toPt(Rr - L) < Math.max(5 * fs, 40)) return null;
+            const wfs = Math.min(10, Math.max(fs, 9));
+            return { mode: 'over', region: { x0: R.toPdf(L, 0)[0] + 1.5, x1: R.toPdf(Rr, 0)[0] - 1.5, y: R.toPdf(0, top)[1] + 0.3 * wfs, below: 0, fs: wfs } };
+          };
+
+          // a region in an empty box (px edges), the text sitting in the middle when one line fits
+          const boxRegion = (Lpx, Rpx, Tpx, Bpx, lfs) => {
+            const hPt = toPt(Bpx - Tpx), topPt = R.toPdf(0, Tpx)[1];
+            const wfs = Math.min(10, Math.max(Math.min(lfs + 1.5, 9), 0.5 * hPt));
+            const one = hPt < 2.7 * wfs;
+            return { x0: R.toPdf(Lpx, 0)[0] + 3.5, x1: R.toPdf(Rpx, 0)[0] - 3.5, y: one ? topPt - (hPt + 0.7 * wfs) / 2 : topPt - 1.3 * wfs, below: one ? 0 : hPt - 1.7 * wfs, fs: one ? Math.min(wfs, 0.62 * hPt) : wfs };
+          };
+          // step over a ruled border going down: where the next plain area starts and its colour
+          const pastBorder = (y, xa, xb) => {
+            const lim = y + Math.round(6 * SCALE);
+            for (let yy = y; yy < lim; yy++) {
+              const p0 = R.px(Math.round((xa + xb) / 2), yy); if (!p0) return null;
+              let ok = true;
+              for (let k = 0; k < 5 && ok; k++) if (inkRow(yy + k, xa, xb, p0) > 0) ok = false;
+              if (ok) return { y: yy, bg: p0 };
+            }
+            return null;
+          };
+          // a label in a shaded header cell, its blank cell right under it ("JOB / MISSION ID" over an empty cell)
+          const cellBelow = (c, lb, bg, yb, cxl, cxr) => {
+            const fs = c.fs;
+            const xa = cxl + 2, xb = Math.max(cxl + 12, cxr);
+            const pb = pastBorder(yb, xa, xb); if (!pb) return null;
+            const yLim = Math.min(R.toPx(0, 18)[1], pb.y + Math.round(8 * fs * SCALE));
+            let ye = pb.y; while (ye < yLim && inkRow(ye, xa, xb, pb.bg) === 0) ye++;
+            if (ye >= yLim || inkRow(ye, xa, xb, pb.bg) < 0.85 * (xb - xa + 1)) return null; // text or nothing: not an empty cell
+            const hPt = toPt(ye - pb.y);
+            if (hPt < Math.max(1.4 * fs, 10)) return null;
+            const midY = Math.round((pb.y + ye) / 2), lx = R.toPx(c.x0, 0)[0];
+            const wall = (x) => inkCol(x, midY - 3, midY + 3, pb.bg) >= 6;
+            let L = lx; while (L > 0 && !wall(L)) L--;
+            let Rr = lx; const maxR = R.toPx(pageW, 0)[0] - 1; while (Rr < maxR && !wall(Rr)) Rr++;
+            if (toPt(lx - L) > 2 * fs || toPt(Rr - L) < Math.max(4 * fs, 30)) return null;
+            return { mode: 'cellbelow', region: boxRegion(L, Rr, pb.y, ye, fs) };
+          };
+          // a label printed under its own box (designed forms: an empty rounded box, the caption under it)
+          const aboveBox = (c, next, lb, bg) => {
+            const fs = c.fs;
+            const wx0 = R.toPx(c.x0 + 1, 0)[0], wx1 = R.toPx(Math.min(c.x0 + 30, next ? next.x0 - 4 : pageW), 0)[0];
+            if (wx1 - wx0 < 10) return null;
+            const cov = 0.85 * (wx1 - wx0 + 1);
+            let yr = -1;
+            for (let y = lb[1] - 1; y >= lb[1] - Math.round(1.6 * fs * SCALE); y--) {
+              const n = inkRow(y, wx0, wx1, bg);
+              if (n >= cov) { yr = y; break; }
+              if (n > 0) return null;
+            }
+            if (yr < 0) return null;
+            const dBelow = lb[1] - yr;
+            let yt = yr; while (yt > yr - 12 && inkRow(yt, wx0, wx1, bg) >= cov) yt--;
+            yt -= 2; // past the soft edge of the border
+            const inBg = R.px(Math.round((wx0 + wx1) / 2), yt); if (!inBg) return null;
+            const xm = Math.round((wx0 + wx1) / 2), maxX = Math.floor(R.toPx(pageW, 0)[0]) - 1;
+            const run = (dir) => { let x = xm, gap = 0, last = xm;
+              while (x > 0 && x < maxX && gap <= 2) { x += dir; if (!R.free(x, yr, bg) || !R.free(x, yr - 1, bg) || !R.free(x, yr - 2, bg)) { last = x; gap = 0; } else gap++; }
+              return last; };
+            let L = run(-1), Rr = run(1);
+            if (next) Rr = Math.min(Rr, R.toPx(next.x0 - 3, 0)[0]);
+            if (toPt(Rr - L) < Math.max(5 * fs, 40)) return null;
+            const ix0 = L + Math.round(4 * SCALE), ix1 = Rr - Math.round(4 * SCALE);
+            let ytop = yt; const yMin = Math.max(0, yt - Math.round(10 * fs * SCALE));
+            while (ytop > yMin && inkRow(ytop, ix0, ix1, inBg) === 0) ytop--;
+            if (ytop <= yMin || inkRow(ytop, ix0, ix1, inBg) < 0.85 * (ix1 - ix0 + 1)) return null; // not an empty box
+            const hPt = toPt(yt - ytop);
+            if (hPt < Math.max(1.4 * fs, 10)) return null;
+            // a side wall, so it is a box and not two rules
+            let wallOk = false;
+            for (let x = L - 4; x <= L + 3 && !wallOk; x++) if (inkCol(x, ytop + 4, yt - 4, inBg) >= 0.7 * (yt - ytop - 8)) wallOk = true;
+            if (!wallOk) return null;
+            // a caption sitting just over the box closer than ours owns it
+            let yo = ytop; while (yo > ytop - 12 && inkRow(yo, ix0, ix1, inBg) >= 0.5 * (ix1 - ix0 + 1)) yo--;
+            const obg = R.px(Math.round((ix0 + ix1) / 2), yo) || bg;
+            for (let y = yo; y >= yo - dBelow - 2; y--) if (inkRow(y, ix0, ix1, obg) > 0) return null;
+            return { mode: 'abovebox', region: boxRegion(L + 2, Rr - 2, ytop + 1, yt, fs) };
+          };
+          const underLabel = (c, next) => {
+            const it = c.it, fs = c.fs;
+            const lb = pxBox(c.x0, it.y - 0.25 * fs, c.x1, it.y + 0.8 * fs);
+            const bg = R.bgAround(lb[0], lb[1], lb[2], lb[3]);
+            // a label sitting inside a table cell (a ruled line just left of it) belongs to the table
+            const lx = R.toPx(c.x0, 0)[0];
+            let edgeL = -1;
+            for (let x = lx - 2; x >= lx - Math.round(1.4 * fs * SCALE); x--) if (inkCol(x, lb[1], lb[3], bg) > 0.8 * (lb[3] - lb[1] + 1)) { edgeL = x; break; }
+            if (edgeL >= 0) {
+              // a label in the top corner of its own box: write under it, inside the box, when there's room
+              const cxl = lx + 2, cxr = R.toPx(c.x1, 0)[0];
+              let yb = lb[3] + 1; const yLim = R.toPx(0, 18)[1];
+              while (yb < yLim && inkRow(yb, cxl, cxr, bg) === 0) yb++;
+              const roomPt = toPt(yb - lb[3]);
+              if (roomPt < Math.max(1.5 * fs, 9)) return cellBelow(c, lb, bg, yb, cxl, cxr); // a header cell: write in the empty cell under it
+              const midY = Math.round((lb[3] + yb) / 2);
+              let xr = cxl; const lim = next ? R.toPx(next.x0, 0)[0] : R.toPx(pageW, 0)[0] - 1;
+              while (xr < lim && inkCol(xr, midY - 2, midY + 2, bg) === 0) xr++;
+              const wPt = toPt(xr - cxl);
+              if (wPt < Math.max(5 * fs, 40)) return null;
+              const wfs = Math.min(10, Math.max(Math.min(fs, 9), 0.5 * roomPt));
+              const topPt = R.toPdf(0, lb[3])[1];
+              return { mode: 'inbox', region: { x0: c.x0, x1: R.toPdf(xr, 0)[0] - 3, y: topPt - 1.1 * wfs, below: Math.max(0, roomPt - 1.5 * wfs), fs: wfs } };
+            }
+            const ab = aboveBox(c, next, lb, bg);
+            if (ab) return ab;
+            const wx0 = R.toPx(c.x0 + 1, 0)[0], wx1 = R.toPx(Math.min(c.x0 + 30, next ? next.x0 - 4 : pageW), 0)[0];
+            if (wx1 - wx0 < 10) return null;
+            const yStart = lb[3] + 1, yMax = lb[3] + Math.round(4 * fs * SCALE);
+            let yr = -1;
+            for (let y = yStart; y <= yMax; y++) {
+              const n = inkRow(y, wx0, wx1, bg);
+              if (n >= 0.85 * (wx1 - wx0 + 1)) { yr = y; break; }
+              if (n > 0) return null; // something else is under the label
+            }
+            if (yr < 0) return overLabel(c, next, lb, bg);
+            // how far the line runs either way (small gaps allowed)
+            const run = (dir) => { let x = wx0, gap = 0, last = wx0; const lim = dir < 0 ? 0 : R.toPx(pageW, 0)[0] - 1;
+              while (x !== lim && gap <= 2) { x += dir; if (!R.free(x, yr, bg) || !R.free(x, yr + 1, bg)) { last = x; gap = 0; } else gap++; }
+              return last; };
+            let L = run(-1), Rr = run(1);
+            if (next) Rr = Math.min(Rr, R.toPx(next.x0 - 3, 0)[0]);
+            const wPt = toPt(Rr - L);
+            if (wPt < Math.max(5 * fs, 40)) return null;
+            const thick = (() => { let t = 0; while (t < 12 && !R.free(wx0 + 2, yr + t, bg)) t++; return t; })();
+            // a box: an edge goes down from the line's left end, the inside is empty
+            const inX = L + Math.round(4 * SCALE), inX1 = Rr - Math.round(4 * SCALE);
+            const down = inkCol(L, yr, yr + Math.round(1.4 * fs * SCALE), bg) + inkCol(L + 1, yr, yr + Math.round(1.4 * fs * SCALE), bg);
+            const gapPt = toPt(yr - lb[3]) + 0.25 * fs;
+            if (down > 1.2 * fs * SCALE) {
+              let yb = yr + thick + 1; const yLim = R.toPx(0, 18)[1];
+              while (yb < yLim && inkRow(yb, inX, inX1, bg) === 0) yb++;
+              const hPt = toPt(yb - yr - thick);
+              if (hPt < 1.6 * Math.min(fs, 10) || hPt < 10) return null;
+              const wfs = Math.min(10, Math.max(fs, 0.55 * hPt));
+              const topPt = R.toPdf(0, yr + thick)[1];
+              return { mode: 'box', region: { x0: R.toPdf(L, 0)[0] + 4, x1: R.toPdf(Rr, 0)[0] - 4, y: topPt - 1.25 * wfs, below: hPt - 1.6 * wfs, fs: wfs } };
+            }
+            // a line to write on: needs real room above it (a table header sits right on its cell border)
+            if (gapPt < 1.3 * fs || gapPt < 8) return null;
+            const wfs = Math.min(10, Math.max(Math.min(fs, 9), 0.55 * gapPt));
+            const rulePt = R.toPdf(0, yr)[1];
+            return { mode: 'under', region: { x0: R.toPdf(L, 0)[0] + 1.5, x1: R.toPdf(Rr, 0)[0] - 1.5, y: rulePt + 0.3 * wfs, below: 0, fs: wfs } };
+          };
           // split a line into runs that belong together (a wide gap or a table line starts a new one)
           const chunksOf = (ln) => {
             const out = []; let cur = null, prev = null;
@@ -2430,7 +2610,9 @@ footer a{color:var(--muted)}
             const name = raw.replace(/[\s:.?*]+$/, '').trim();
             if (!/[A-Za-z]/.test(name) || name.length > 48 || name.split(/\s+/).length > 7) return null;
             if (/[.!]\s/.test(name) || /^\d+[.)]\s/.test(name)) return null; // a sentence or a numbered heading
-            const mn = meaning(name, '');
+            let mn = meaning(name, '');
+            if (!mn.k) return null; // not a field we know: leave it alone and don't list it
+            if (!sure(mn)) mn = { key: null, k: mn.k };
             return { name: name, mn: mn };
           };
           const place = async (lab, region, it, mode) => {
@@ -2444,14 +2626,80 @@ footer a{color:var(--muted)}
             if (value == null || value === '') { leftLabels.push(nice); return; }
             let text = clean(value); const sh = valueFor(lab.mn, values, true);
             const font = fonts[it._lblFont || (monoOf(it) ? 'Courier' : 'Helvetica')];
-            const fs = Math.min(it.fs, 11), w = region.x1 - region.x0;
+            const fs = region.fs || Math.min(it.fs, 11), w = region.x1 - region.x0;
             let lay = layout(text, font, fs, w, region.below || 0);
             if (sh && (lay.size < 0.85 * fs || /\.\.\.$/.test(lay.lines[lay.lines.length - 1]))) { const l2 = layout(clean(sh), font, fs, w, region.below || 0); if (l2.size >= lay.size) { lay = l2; text = clean(sh); } }
+            // still tiny in a short blank: drop the part in brackets ("None within 30 mi (FAA list, ...)")
+            const bare = text.replace(/\s*\([^)]*\)/g, '').trim();
+            if (bare && bare !== text && (lay.size < 0.8 * fs || /\.\.\.$/.test(lay.lines[lay.lines.length - 1]))) { const l3 = layout(bare, font, fs, w, region.below || 0); if (l3.size > lay.size) { lay = l3; text = bare; } }
             const ink = [20, 20, 20];
             lay.lines.forEach((t, i) => { if (t) pg.drawText(t, { x: region.x0, y: region.y - i * lay.size * 1.15, size: lay.size, font: font, color: col(ink) }); });
             filled.push(nice);
             labelMatches.push({ label: nice, value: text, page: p, how: mode });
           };
+
+          // a price table: a header row like ITEM | QTY | RATE | AMOUNT over empty ruled rows gets the quote's lines
+          if (values.items && values.items.length && !(opts.skip && opts.skip.has('Line items'))) for (const ln of lines) {
+            if (used.has(ln)) continue;
+            const chunks = chunksOf(ln);
+            if (chunks.length < 2 || chunks.length > 7) continue;
+            const parts = chunks.map((c) => { const k = normKey(c.s); return k ? itemPart(k) : null; });
+            const named = parts.filter(Boolean);
+            if (named.indexOf('desc') < 0 || named.length < 2 || new Set(named).size !== named.length || parts.length - named.length > 1) continue;
+            const hc = chunks[parts.indexOf('desc')], fs = hc.fs;
+            const lb = pxBox(hc.x0, hc.it.y - 0.25 * fs, hc.x1, hc.it.y + 0.8 * fs);
+            const bgH = R.bgAround(lb[0], lb[1], lb[2], lb[3]);
+            const xa = R.toPx(hc.x0, 0)[0], xb = Math.min(R.toPx(hc.x1, 0)[0], xa + Math.round(60 * SCALE));
+            let yb = lb[3] + 1; const yL = lb[3] + Math.round(2 * fs * SCALE);
+            while (yb < yL && inkRow(yb, xa, xb, bgH) < 0.85 * (xb - xa + 1)) yb++;
+            if (yb >= yL) continue;
+            const rows = []; let pb = pastBorder(yb, xa, xb), rowBg = null;
+            while (pb && rows.length < 30) {
+              const lim = Math.min(R.toPx(0, 18)[1], pb.y + Math.round(5 * fs * SCALE));
+              let ye = pb.y; while (ye < lim && inkRow(ye, xa, xb, pb.bg) === 0) ye++;
+              if (ye >= lim || inkRow(ye, xa, xb, pb.bg) < 0.85 * (xb - xa + 1)) break;
+              if (toPt(ye - pb.y) < 1.2 * fs) break;
+              rows.push([pb.y, ye]); rowBg = rowBg || pb.bg;
+              pb = pastBorder(ye, xa, xb);
+            }
+            if (!rows.length) continue;
+            // the columns: walls across the first row
+            const r0 = rows[0], mid = Math.round((r0[0] + r0[1]) / 2);
+            const isWall = (x) => inkCol(x, mid - 3, mid + 3, rowBg) >= 6;
+            let x = xa; while (x > 0 && !isWall(x)) x--;
+            if (x <= 0) continue;
+            const walls = []; const maxR = R.toPx(pageW, 0)[0] - 1;
+            while (x < maxR) { if (isWall(x)) { const w0 = x; while (x < maxR && isWall(x)) x++; walls.push([w0, x - 1]); } else x++; }
+            const cells = []; for (let i = 0; i + 1 < walls.length; i++) if (walls[i + 1][0] - walls[i][1] > 8) cells.push([walls[i][1] + 1, walls[i + 1][0] - 1]);
+            const colOf = {}; let bad = false;
+            chunks.forEach((c, i) => { if (!parts[i]) return; const cx = R.toPx((c.x0 + c.x1) / 2, 0)[0]; const ci = cells.findIndex((cl) => cx >= cl[0] && cx <= cl[1]); if (ci < 0 || Object.values(colOf).some((v) => v.ci === ci)) bad = true; else colOf[parts[i]] = { ci: ci, c: c }; });
+            if (bad) continue;
+            // only rows that are empty in every column we fill
+            let n = 0;
+            for (const rw of rows) { if (Object.values(colOf).some((v) => { const cl = cells[v.ci]; for (let y = rw[0] + 2; y <= rw[1] - 2; y++) if (inkRow(y, cl[0] + 2, cl[1] - 2, rowBg) > 0) return true; return false; })) break; n++; }
+            if (!n) continue;
+            used.add(ln);
+            for (let i = 1; i <= n; i++) itemSlots.add(i);
+            const font = fonts.Helvetica, hasUnit = !!colOf.unit;
+            values.items.slice(0, n).forEach((itm, i) => {
+              const rw = rows[i], hPt = toPt(rw[1] - rw[0]), topPt = R.toPdf(0, rw[0])[1];
+              const z = Math.min(10, Math.max(7, 0.45 * hPt));
+              for (const part of Object.keys(colOf)) {
+                let t = itm[part] == null ? '' : String(itm[part]);
+                if (part === 'qty' && !hasUnit && itm.unit) t += ' ' + itm.unit;
+                if (!t || t === '-') continue;
+                const cl = cells[colOf[part].ci], hdr = colOf[part].c;
+                const x0 = R.toPdf(cl[0], 0)[0] + 4, x1 = R.toPdf(cl[1], 0)[0] - 4;
+                const lay = layout(clean(t), font, z, x1 - x0, 0), line = lay.lines[0] || '';
+                const right = part !== 'desc' && (x1 + 4 - hdr.x1) < (hdr.x0 - x0 + 4);
+                const w = font.widthOfTextAtSize(line, lay.size);
+                pg.drawText(line, { x: right ? x1 - w : x0, y: topPt - (hPt + 0.7 * lay.size) / 2, size: lay.size, font: font, color: col([20, 20, 20]) });
+              }
+            });
+            takenBoxes.push([cells[0][0], rows[0][0], cells[cells.length - 1][1], rows[n - 1][1]]);
+            filled.push('Line items');
+            labelMatches.push({ label: 'Line items', value: Math.min(n, values.items.length) + ' of ' + values.items.length + ' quote ' + (values.items.length === 1 ? 'line' : 'lines'), page: p, how: 'table' });
+          }
           for (const ln of lines) {
             if (used.has(ln)) continue;
             const chunks = chunksOf(ln);
@@ -2472,6 +2720,8 @@ footer a{color:var(--muted)}
               const lab = tryLabel(c.s);
               if (!lab) continue;
               if (!colon && lab.mn.key === undefined) continue;
+              // a date or time beside a signature is the signing date: the pilot's to write
+              if (/^(flight_date|today|brief_time)$/.test(lab.mn.key || '') && !/\b(brief|briefing|flight|shoot|inspection|survey)\b/.test(lab.mn.k || '') && chunks.some((o) => o !== c && /\b(sign|signature|signed|initials?)\b/i.test(o.s))) lab.mn = { key: null, k: lab.mn.k };
               const bg = bandBg();
               const top = R.toPx(0, it.y + 0.8 * fs)[1], base = R.toPx(0, it.y + 0.05 * fs)[1];
               const startPx = R.toPx(c.x1, 0)[0] + 2;
@@ -2522,31 +2772,62 @@ footer a{color:var(--muted)}
                   }
                 }
               }
+              if (!region) {
+                // a label over its own blank, also in rows of two or three columns: a drawn line under it to write
+                // above, or a box under it to write in
+                const ru = underLabel(c, chunks[ci + 1]);
+                if (ru) { region = ru.region; mode = ru.mode; }
+              }
               if (region) { const f0 = it; f0._lblFont = monoOf(it) ? 'Courier' : 'Helvetica'; await place(lab, region, f0, mode); }
             }
+          }
+          // a small empty square drawn just left of a word
+          const boxLeft = (it) => {
+            const b = pxBox(it.x - 2 * it.fs, it.y - 0.4 * it.fs, it.x - Math.max(0.5, 0.2 * it.fs), it.y + 1.1 * it.fs);
+            const bg = R.bgAround(b[0], b[1], b[2], b[3]);
+            let L = 1e9, Rr = -1, T = 1e9, B = -1;
+            for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) if (!R.free(x, y, bg)) { L = Math.min(L, x); Rr = Math.max(Rr, x); T = Math.min(T, y); B = Math.max(B, y); }
+            if (Rr < 0) return null;
+            const wPt = toPt(Rr - L), hPt = toPt(B - T);
+            if (wPt < 0.5 * it.fs || wPt > 1.5 * it.fs || Math.abs(wPt - hPt) > 0.3 * it.fs) return null;
+            const mg = Math.max(3, Math.round(0.28 * (Rr - L)));
+            let inner = 0; for (let y = T + mg; y <= B - mg; y++) for (let x = L + mg; x <= Rr - mg; x++) if (!R.free(x, y, bg)) inner++;
+            if (inner > 3) return null; // already ticked or not a box
+            return { L: L, Rr: Rr, B: B, wPt: wPt, hPt: hPt };
+          };
+          const tickBox = (bx, count) => {
+            const font = fonts.HelveticaBold, s2 = bx.hPt * 0.95, xPt = R.toPdf(bx.L, 0)[0] + bx.wPt / 2, yPt = R.toPdf(0, bx.B)[1] + bx.hPt * 0.12;
+            pg.drawText('X', { x: xPt - font.widthOfTextAtSize('X', s2) / 2, y: yPt, size: s2, font: font, color: col([20, 20, 20]) });
+            if (count !== false) ticked++;
+          };
+          // airspace class choices ("[ ] Class G  [ ] Class B/C/D/E"): tick the one with the class at the pin
+          const cls = ((values.airspace_class && values.airspace_class.text) || '').match(/\bclass\s+([a-g])\b/i);
+          if (cls) for (const ln of lines) for (const it of ln.items) {
+            const m = it.str.trim().match(/^class\s+([a-g](?:\s*[\/,&]\s*[a-g])*)$/i);
+            if (!m || m[1].toUpperCase().split(/[^A-G]+/).indexOf(cls[1].toUpperCase()) < 0) continue;
+            if (opts.skip && opts.skip.has('Airspace class')) { skipped.push('Airspace class'); continue; }
+            const bx = boxLeft(it); if (bx) { tickBox(bx, false); filled.push('Airspace class'); labelMatches.push({ label: 'Airspace class', value: it.str.trim(), page: p, how: 'tick' }); }
           }
           // drawn tick boxes: a small empty square just left of "Yes" on a hazard line
           for (const ln of lines) {
             for (let i = 0; i < ln.items.length; i++) {
               const it = ln.items[i];
-              if (!/^\s*(yes|y)\s*$/i.test(it.str)) continue;
+              if (!/^\s*(yes|y)\s*$/i.test(it.str) || boxes.some((b) => b.ln === ln)) continue; // typed ( ) boxes are ticked below
               const row = ln.items.filter((o) => o.x + o.w < it.x - 2).map((o) => o.str).join(' ');
               const hz = HAZARD.find(([, re]) => re.test(row));
               if (!hz) continue;
-              const b = pxBox(it.x - 2 * it.fs, it.y - 0.4 * it.fs, it.x - 0.5, it.y + 1.1 * it.fs);
-              const bg = R.bgAround(b[0], b[1], b[2], b[3]);
-              let L = 1e9, Rr = -1, T = 1e9, B = -1;
-              for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) if (!R.free(x, y, bg)) { L = Math.min(L, x); Rr = Math.max(Rr, x); T = Math.min(T, y); B = Math.max(B, y); }
-              if (Rr < 0) continue;
-              const wPt = toPt(Rr - L), hPt = toPt(B - T);
-              if (wPt < 0.5 * it.fs || wPt > 1.5 * it.fs || Math.abs(wPt - hPt) > 0.3 * it.fs) continue;
-              let inner = 0; for (let y = T + 3; y <= B - 3; y++) for (let x = L + 3; x <= Rr - 3; x++) if (!R.free(x, y, bg)) inner++;
-              if (inner > 3) continue; // already ticked or not a box
               if (!checks[hz[0]]) continue;
-              const font = fonts.HelveticaBold, s2 = hPt * 0.95, xPt = R.toPdf(L, 0)[0] + wPt / 2, yPt = R.toPdf(0, B)[1] + hPt * 0.12;
-              pg.drawText('X', { x: xPt - font.widthOfTextAtSize('X', s2) / 2, y: yPt, size: s2, font: font, color: col([20, 20, 20]) });
-              ticked++;
+              const bx = boxLeft(it); if (bx) tickBox(bx);
             }
+          }
+          // a box or circle right before a hazard sentence ("O Overhead power lines present on site")
+          for (const ln of lines) for (const it of ln.items) {
+            if (boxes.some((b) => b.ln === ln)) continue;
+            if (/^\s*(yes|y|no|n)\s*$/i.test(it.str) || it.str.trim().split(/\s+/).length < 2) continue;
+            if (/\b(clear|verified|checked|confirmed|broadcasting|inspected|complete|completed|ok)\b/i.test(it.str)) continue;
+            const hz = HAZARD.find(([, re]) => re.test(it.str));
+            if (!hz || !checks[hz[0]]) continue;
+            const bx = boxLeft(it); if (bx) tickBox(bx);
           }
         }
         // tick YES only where the map shows the hazard (same rule as the built-in survey: never pre-tick clear)
@@ -2870,7 +3151,7 @@ const OwnForm = (() => {
       return { imgs: out, pages: pdf.numPages };
     } finally { try { task.destroy(); } catch (e) {} }
   }
-  const HOW = { line: 'on the line', beside: 'beside the label', cell: 'in the next box', box: 'in the box under it' };
+  const HOW = { line: 'on the line', beside: 'beside the label', cell: 'in the next box', box: 'in the box under it', under: 'on the line under it', inbox: 'in its box, under the label', over: 'on the line over it', abovebox: 'in the box over the label', cellbelow: 'in the cell under it', table: 'in the price table', tick: 'box ticked' };
   // fill, then show what went where before anything saves. Unticking a spot and tapping Update fills it again without it.
   async function review(box, o) {
     // o: { run(skip) -> result, name, help, items }
