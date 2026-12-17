@@ -829,13 +829,29 @@ body:not(.rec) .rec-only{display:none!important}
 .recrules ul{margin:6px 0 0;padding-left:20px;font-size:14px}
 .recrules li{margin:4px 0}
 #recMore{margin:12px 0 0}
+.rectabs{display:flex;gap:6px;margin:0 0 12px;border-bottom:2px solid var(--line)}
+.rectabs button{flex:1;padding:11px 10px;font-size:15px;font-weight:600;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:transparent;color:var(--muted);border-radius:8px 8px 0 0;cursor:pointer}
+.rectabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+body.rec.rulestab .tab-check{display:none!important}
+body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
+#recRules h2{margin:0 0 4px;font-size:20px}
+#recRules h3{margin:16px 0 4px;font-size:16px}
+#recRules ul{margin:4px 0 0;padding-left:20px}
+#recRules li{margin:6px 0;font-size:15px}
+#recRules .links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+#recRules .links a{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:14px}
+.recrulesbtn{margin:10px 0 0}
 </style>
 </head>
 <body>
 <header><b>DRONE SITE BRIEF</b> <span class="pro-input">Drop a pin, get a pre-filled site survey and risk sheet. Free for any drone pilot.</span><span class="rec-only">Drop a pin to see if you can fly your drone there. Free for anyone.</span></header>
 <main>
   <div class="dlhelp" id="iabTop" hidden></div>
-  <div class="card">
+  <div class="rectabs rec-only" role="tablist" aria-label="Recreational sections">
+    <button type="button" role="tab" id="tabCheck" aria-controls="checkPanel" aria-selected="true">Check a spot</button>
+    <button type="button" role="tab" id="tabRules" aria-controls="recRules" aria-selected="false">Rules for flying for fun</button>
+  </div>
+  <div class="card tab-check" id="checkPanel">
     <div class="mode" role="radiogroup" aria-label="Who is flying?">
       <span class="mode-q">Who's flying?</span>
       <label><input type="radio" name="flyMode" value="p107" checked> Part 107 pilot</label>
@@ -879,7 +895,7 @@ body:not(.rec) .rec-only{display:none!important}
     <div id="status"></div>
   </div>
 
-  <div class="card" id="result" hidden>
+  <div class="card tab-check" id="result" hidden>
     <div id="recBox" class="rec-only"></div>
     <button type="button" class="ghost rec-only" id="recMore" aria-expanded="false">Show the full technical brief</button>
     <div id="proBrief" class="pro-only">
@@ -973,6 +989,44 @@ body:not(.rec) .rec-only{display:none!important}
       <label for="fFRA">Flight Risk Assessment PDF</label><input id="fFRA" type="file" accept="application/pdf">
       <div id="tplStatus" class="note"></div>
     </details>
+  </div>
+  <div class="card" id="recRules" role="tabpanel" aria-labelledby="tabRules">
+    <h2>Rules for flying for fun</h2>
+    <p class="note">The FAA's rules for recreational flyers, in plain words. Not sure about something? The FAA links at the bottom have the full rules.</p>
+    <h3>Before you fly</h3>
+    <ul>
+      <li><b>Only for fun.</b> If you get paid, or the flight helps a business in any way, you need a Part 107 license instead.</li>
+      <li><b>Take the TRUST test.</b> It's a free online safety test. Keep your certificate with you when you fly. If you lose it, you have to take the test again.</li>
+      <li><b>Register drones of 250 grams (0.55 lb) or more.</b> It costs $5, lasts 3 years, and one number covers all your drones. You must be 13 or older to register. Put the number on the outside of the drone and carry the proof.</li>
+      <li><b>Remote ID.</b> A registered drone must send out Remote ID, like a digital license plate. If your drone doesn't have it built in, add a Remote ID module or fly only at a FRIA (see below).</li>
+    </ul>
+    <h3>Where you can fly</h3>
+    <ul>
+      <li><b>Open airspace:</b> stay at or below 400 ft above the ground.</li>
+      <li><b>Near airports:</b> get FAA permission before you take off. Most places use a free LAANC app that often answers right away. Where there's no LAANC, you can ask in FAA DroneZone for a daytime flight, and that can take up to 45 days. Don't call the airport tower for permission.</li>
+      <li><b>Right next to runways:</b> some spots are set to 0 ft on the FAA's map. Recreational flyers can't get permission to fly there.</li>
+      <li><b>Flight bans:</b> stay out of temporary flight bans, like wildfires, big events and VIP visits, and stay away from any emergency.</li>
+      <li><b>FRIAs:</b> FAA-approved flying fields, often model airplane club fields, where drones without Remote ID can fly. <a href="https://www.faa.gov/uas/getting_started/remote_id/fria" target="_blank" rel="noopener">Find a FRIA</a>.</li>
+    </ul>
+    <h3>While you fly</h3>
+    <ul>
+      <li><b>Keep it in sight</b> with your own eyes, or have a spotter standing right next to you.</li>
+      <li><b>Give way</b> to every plane and helicopter. Never fly near them.</li>
+      <li><b>Don't fly over people or moving cars</b>, and never over crowds or public events.</li>
+      <li><b>Follow a safety code</b> from an FAA-recognized community group, such as a model aircraft club.</li>
+      <li><b>Fly safely.</b> The FAA can take action against flyers who break these rules or fly in a dangerous way.</li>
+    </ul>
+    <h3>From the FAA</h3>
+    <div class="links">
+      <a href="https://www.faa.gov/uas/recreational_flyers" target="_blank" rel="noopener">All rules for recreational flyers</a>
+      <a href="https://www.faa.gov/uas/recreational_fliers/knowledge_test_updates" target="_blank" rel="noopener">Take the TRUST test</a>
+      <a href="https://www.faa.gov/uas/getting_started/register_drone" target="_blank" rel="noopener">Register your drone</a>
+      <a href="https://www.faa.gov/uas/getting_started/remote_id" target="_blank" rel="noopener">Remote ID</a>
+      <a href="https://www.faa.gov/uas/getting_started/laanc" target="_blank" rel="noopener">LAANC apps</a>
+      <a href="https://www.faa.gov/uas/recreational_fliers/where_can_i_fly/b4ufly/" target="_blank" rel="noopener">B4UFLY apps</a>
+      <a href="https://www.faa.gov/uas/recreationalfliers/faa-recognized-community-based-organizations" target="_blank" rel="noopener">Community groups</a>
+    </div>
+    <p><button type="button" id="rulesBack">Check a spot</button></p>
   </div>
   <div class="card" id="fbCard">
     <details id="fbBox">
@@ -3783,14 +3837,8 @@ function renderRec() {
     v.cautions.map((t) => '<div class="warn">' + esc(t) + '</div>').join('') + '</div>' +
     '<p class="note">Spot: ' + esc(coords) + (last.near ? ' (' + esc(last.near) + ')' : '') + '. ' +
     'This check can\'t see everything, like park, city or property rules and some flight bans. Look the spot up in an <a href="' + B4UFLY + '" target="_blank" rel="noopener">FAA B4UFLY app</a> before you fly.</p>' +
-    '<details class="recrules"><summary>Rules for flying for fun</summary><ul>' +
-    '<li>Fly only for fun. Flying for pay or for a business needs a Part 107 license.</li>' +
-    '<li>Pass the free online TRUST test and carry proof when you fly.</li>' +
-    '<li>If your drone weighs 250 grams (0.55 lb) or more, register it with the FAA, put the number on the drone, carry the proof, and make sure it sends Remote ID.</li>' +
-    '<li>Keep the drone where you can see it with your own eyes, or have a spotter standing next to you.</li>' +
-    '<li>Stay at or below 400 ft in open airspace. Near airports, get permission first.</li>' +
-    '<li>Give way to every plane and helicopter, and stay out of flight bans.</li>' +
-    '</ul><p class="note">From the FAA\'s <a href="' + REC_RULES + '" target="_blank" rel="noopener">rules for recreational flyers</a>.</p></details>';
+    '<p class="recrulesbtn"><button type="button" id="recRulesOpen">Rules for flying for fun</button></p>';
+  const ro = $('recRulesOpen'); if (ro) ro.onclick = () => showTab('rules', true);
   const cb = $('recCopy');
   if (cb) cb.onclick = () => copyText(coords).then((ok) => {
     cb.textContent = ok ? 'Copied ' + coords : 'Copy failed: ' + coords;
@@ -3801,6 +3849,7 @@ function applyMode(m, save) {
   const rec = m === 'rec';
   document.body.classList.toggle('rec', rec);
   document.body.classList.remove('recmore');
+  if (!rec && document.body.classList.contains('rulestab')) showTab('check');
   $('recMore').setAttribute('aria-expanded', 'false'); $('recMore').textContent = 'Show the full technical brief';
   $('go').textContent = rec ? 'Check this spot' : 'Build brief';
   if (save) { try { localStorage.setItem('dsb.mode', m); } catch (e) {} }
@@ -3811,6 +3860,17 @@ function applyMode(m, save) {
     if (u.searchParams.get('pin')) { if (rec) u.searchParams.set('mode', 'rec'); else u.searchParams.delete('mode'); history.replaceState(null, '', u.toString()); }
   } catch (e) {}
 }
+function showTab(t, scroll) {
+  const rules = t === 'rules';
+  document.body.classList.toggle('rulestab', rules);
+  $('tabRules').setAttribute('aria-selected', String(rules));
+  $('tabCheck').setAttribute('aria-selected', String(!rules));
+  try { const u = new URL(location.href); u.hash = rules ? 'rules' : ''; history.replaceState(null, '', u.toString().replace(/#$/, '')); } catch (e) {}
+  if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('tabCheck').onclick = () => showTab('check');
+$('tabRules').onclick = () => showTab('rules');
+$('rulesBack').onclick = () => showTab('check', true);
 $('recMore').onclick = () => {
   const on = document.body.classList.toggle('recmore');
   $('recMore').setAttribute('aria-expanded', String(on));
@@ -3823,6 +3883,7 @@ document.querySelectorAll('input[name=flyMode]').forEach((r) => r.addEventListen
   if (m !== 'rec') m = 'p107';
   const r = document.querySelector('input[name=flyMode][value="' + m + '"]'); if (r) r.checked = true;
   applyMode(m, false);
+  if (location.hash === '#rules') { if (m !== 'rec') { const rr = document.querySelector('input[name=flyMode][value="rec"]'); if (rr) rr.checked = true; applyMode('rec', false); } showTab('rules'); }
 })();
 $('loc').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
 (() => {
