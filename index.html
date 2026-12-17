@@ -790,14 +790,59 @@ h3.qs{margin:18px 0 0;font-size:14px;letter-spacing:.03em;text-transform:upperca
 #fbStatus{margin:10px 0 0;font-size:14px}
 #fbStatus.ok{color:var(--ok)} #fbStatus.bad{color:var(--bad)}
 footer a{color:var(--muted)}
+/* who is flying: Part 107 or recreational */
+.mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.mode .mode-q{font-size:13px;color:var(--muted);margin-right:2px}
+.mode label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:14px;cursor:pointer}
+.mode label:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent);font-weight:600}
+.mode input{accent-color:var(--gold);margin:0}
+body.rec .pro-input{display:none!important}
+body.rec:not(.recmore) .pro-only{display:none!important}
+body:not(.rec) .rec-only{display:none!important}
+/* recreational verdict banner */
+.recban{border-radius:10px;padding:14px 16px;margin:0 0 12px;color:#fff;position:relative}
+.recban h2{margin:0 0 6px;font-size:21px;line-height:1.2;letter-spacing:.01em;text-transform:uppercase}
+.recban p{margin:6px 0 0;font-size:15px}
+.recban .btns{margin-top:10px}
+.recban .btns a,.recban .btns button{display:inline-block;text-decoration:none;padding:9px 14px;font-size:14px;border-radius:8px;border:1px solid rgba(255,255,255,.7);color:#fff;background:transparent;line-height:1.3;font-weight:600}
+.recban .btns a.go{background:#fff;color:#8e1111;border-color:#fff}
+.recban.stop{background:#c62828}
+.recban.permit{background:#a61b1b}
+.recban.unsure{background:#9a4a00}
+.recban.ok{background:#1d6b40}
+.recban .lamps{display:none}
+.recban.stop .lamps{display:flex;justify-content:space-between;position:absolute;top:10px;right:12px;gap:8px}
+.recban.stop .lamps i{width:16px;height:16px;border-radius:50%;background:#ffd0d0;box-shadow:0 0 10px 3px #ff8a80;animation:lampA 1s steps(1,end) infinite}
+.recban.stop .lamps i+i{animation-name:lampB}
+.recban.stop h2{padding-right:52px}
+/* about 60 flashes a minute, alternating like school bus lights */
+.recban.stop{animation:recFlash 1s ease-in-out infinite}
+@keyframes recFlash{0%,40%{background:#d32f2f}50%,90%{background:#7f0f0f}100%{background:#d32f2f}}
+@keyframes lampA{0%{opacity:1}50%{opacity:.15}}
+@keyframes lampB{0%{opacity:.15}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.recban.stop,.recban.stop .lamps i{animation:none}.recban.stop{background:#b71c1c}}
+.reclist{margin:8px 0 0;padding-left:20px}
+.reclist li{margin:6px 0}
+.recfacts{margin:0 0 12px}
+.recfacts .warn{font-weight:400}
+.recrules{margin:10px 0 0}
+.recrules ul{margin:6px 0 0;padding-left:20px;font-size:14px}
+.recrules li{margin:4px 0}
+#recMore{margin:12px 0 0}
 </style>
 </head>
 <body>
-<header><b>DRONE SITE BRIEF</b> <span>Drop a pin, get a pre-filled site survey and risk sheet. Free for any drone pilot.</span></header>
+<header><b>DRONE SITE BRIEF</b> <span class="pro-input">Drop a pin, get a pre-filled site survey and risk sheet. Free for any drone pilot.</span><span class="rec-only">Drop a pin to see if you can fly your drone there. Free for anyone.</span></header>
 <main>
   <div class="dlhelp" id="iabTop" hidden></div>
   <div class="card">
-    <p class="disclaim">Planning check only, built from free public data. It is not an FAA authorization or an official briefing. The pilot in command is responsible for every flight.</p>
+    <div class="mode" role="radiogroup" aria-label="Who is flying?">
+      <span class="mode-q">Who's flying?</span>
+      <label><input type="radio" name="flyMode" value="p107" checked> Part 107 pilot</label>
+      <label><input type="radio" name="flyMode" value="rec"> Just for fun (recreational)</label>
+    </div>
+    <p class="disclaim pro-input">Planning check only, built from free public data. It is not an FAA authorization or an official briefing. The pilot in command is responsible for every flight.</p>
+    <p class="disclaim rec-only">A quick check using free public maps. It is not FAA permission, and it can't see every rule. You are responsible for flying safely and legally.</p>
     <label for="loc">Coordinates or Google Maps link</label>
     <input id="loc" type="text" placeholder="38.12, -98.03  or paste a maps link" autocomplete="off">
     <div id="mapWrap">
@@ -818,8 +863,8 @@ footer a{color:var(--muted)}
         </ul>
       </details>
     </div>
-    <label for="pic">Pilot in command (optional)</label><input id="pic" type="text" autocomplete="name">
-    <div class="row">
+    <div class="pro-input"><label for="pic">Pilot in command (optional)</label><input id="pic" type="text" autocomplete="name"></div>
+    <div class="row pro-input">
       <div><label for="mid">Mission or job ID (optional)</label><input id="mid" type="text"></div>
       <div><label for="cli">Client or purpose (optional)</label><input id="cli" type="text"></div>
     </div>
@@ -835,6 +880,9 @@ footer a{color:var(--muted)}
   </div>
 
   <div class="card" id="result" hidden>
+    <div id="recBox" class="rec-only"></div>
+    <button type="button" class="ghost rec-only" id="recMore" aria-expanded="false">Show the full technical brief</button>
+    <div id="proBrief" class="pro-only">
     <div id="warns"></div>
     <div id="laanc" class="laanc" hidden>
       <div class="laanc-head"><b id="laancTitle">Request LAANC</b><span id="laancCeil"></span></div>
@@ -851,9 +899,10 @@ footer a{color:var(--muted)}
     <div class="ffreview" id="ffReview" hidden></div>
     <p class="note">Both PDFs stay fillable. Hazard rows are only marked Present when a map shows one; Clear is never pre-ticked. TFRs within 30 mi come from the FAA's public list at <a href="https://tfr.faa.gov/" target="_blank" rel="noopener">tfr.faa.gov</a>. NOTAMs are not checked here. This is a planning snapshot only: get LAANC authorization and an official TFR/NOTAM check from an FAA-approved app or 1800wxbrief.com before flight.</p>
     <label class="chk quote-toggle"><input type="checkbox" id="qOn"> Build a price quote for this job</label>
+    </div>
   </div>
 
-  <div class="card" id="quote" hidden>
+  <div class="card pro-only" id="quote" hidden>
     <h2 class="qh">Price quote</h2>
     <p class="note">Pick a job type, then type in your own prices. Nothing is charged or sent from here. It makes a PDF you can send your customer.</p>
     <label for="qType">Job type</label>
@@ -910,7 +959,7 @@ footer a{color:var(--muted)}
       <div id="qTplStatus" class="note"></div>
     </details>
   </div>
-  <div class="card">
+  <div class="card pro-only">
     <details>
       <summary>Use my own blank sheets</summary>
       <p class="note">The page has its own generic Site Survey and Risk Assessment built in. To use your own forms instead, load them here and the download buttons fill them. Any PDF works:</p>
@@ -1303,9 +1352,18 @@ footer a{color:var(--muted)}
     const restrictions = [], restrictFailed = [];
     const SUA_TYPE = { R: 'Restricted area', P: 'Prohibited area', W: 'Warning area', A: 'Alert area', MOA: 'MOA', NSA: 'National security area' };
     const suaWhat = (a) => SUA_TYPE[a.TYPE_CODE] || 'Special use airspace';
+    // for the recreational view: hard = no-drone zones, soft = military training airspace (MOA, alert, warning)
+    const recHard = [], recSoft = [];
+    const HARD_KIND = { R: 'restricted', P: 'prohibited', NSA: 'security', 'defense areas': 'security', 'prohibited areas': 'prohibited', 'security areas': 'security' };
     const named = (x, label, key) => {
       if (!ok(x)) { restrictFailed.push(key); return; }
-      for (const f of x.features || []) { const a = f.attributes || {}; restrictions.push((label === 'SUA' ? suaWhat(a) : label) + ': ' + (a.NAME || a.Name || a.name || 'unnamed')); }
+      for (const f of x.features || []) {
+        const a = f.attributes || {}, nm = a.NAME || a.Name || a.name || 'unnamed';
+        const nice = /^[A-Z]{1,2}-\d/.test(nm) ? nm : titleCase(nm).replace(/\b(Moa|Nsa|Atcaa)\b/g, (m) => m.toUpperCase());
+        restrictions.push((label === 'SUA' ? suaWhat(a) : label) + ': ' + nm);
+        const k = label === 'SUA' ? a.TYPE_CODE : key;
+        if (HARD_KIND[k]) recHard.push({ kind: HARD_KIND[k], name: nice }); else recSoft.push({ kind: a.TYPE_CODE || 'SUA', name: nice });
+      }
     };
     named(data.sua, 'SUA', 'special use airspace'); named(data.nda, 'National defense airspace', 'defense areas'); named(data.prohibited, 'Prohibited', 'prohibited areas'); named(data.nsufr, 'UAS security restriction', 'security areas');
 
@@ -1448,8 +1506,10 @@ footer a{color:var(--muted)}
 
     // --- military land (OSM) ---
     const milOsm = ok(data.milOsm) ? data.milOsm.elements || [] : null;
+    let recMil = null;
     if (milOsm) {
       const inside = [], near = [];
+      recMil = inside;
       for (const e of milOsm) {
         const t = e.tags || {};
         if (!(t.landuse === 'military' || t.military)) continue;
@@ -1644,6 +1704,27 @@ footer a{color:var(--muted)}
       out.warnings.unshift(out.banner);
     }
     out.sources = uniq(out.sources);
+    // plain facts for the recreational (hobby) view; turned into words by recView()
+    {
+      const eAglLow = eFloors.filter((e) => e.agl).map((e) => e.ft).sort((x, y) => x - y)[0];
+      const closeSua = suaNearList.filter((x) => x.low && /^(R|P|NSA)$/.test(x.type) && x.d <= 2).map((x) => ({ name: titleCase(x.label.split(' (')[0]), d: x.d }));
+      const tfrOver = tfr.ok ? tfr.items.filter((i) => i.inside) : [];
+      out.rec = {
+        airspaceKnown: !!asKnown, airspaceFailed: !ok(data.airspace) && !asKnown, controlled: !!(asKnown && controlled), noLaanc: !!noLaanc,
+        gridCeil: gridCeil, airportName: controlledName ? (titleCase(String(controlledName).replace(/\s+class\s+[a-e]\d?\b.*$/i, '')).trim() || null) : null, laancAirport: (out.laanc && out.laanc.airport) || null,
+        eFloorAgl: eAglLow != null ? eAglLow : null,
+        hard: recHard, soft: recSoft, restrictFailed: restrictFailed.slice(),
+        tfrOk: tfr.ok, tfrNow: tfr.ok && tfr.insideActive, tfrLater: tfr.ok && !tfr.insideActive && tfr.insideLater,
+        tfrNear: tfr.ok ? tfr.items.filter((i) => !i.inside && i.distMi <= 3 && (i.activeAt || i.activeDay)).length : 0,
+        tfrTimesUnknown: tfrOver.some((i) => !i.detailOk),
+        mil: recMil, milFailed: !milOsm,
+        stadium: !!(ok(data.stadiums) && (data.stadiums.features || []).length), closeSua: closeSua,
+        nearestAirportMi: strips.length ? strips[0].d : null, nearestAirport: strips.length ? strips[0].label.replace(/ \d+(\.\d+)? mi [NSEW]+$/, '') : null,
+        airportsFailed: !aptOk,
+        windKn: wx && wx.w != null ? wx.w : null, gustKn: wx && wx.gu != null ? wx.gu : null,
+        future: out.future, flightDate: opts.flightDate || null, sunset: out.sunset || null, near: out.near || null
+      };
+    }
     out.page = { title: 'Desk Brief (auto) for ' + coordStr, lines: [['Pulled', stamp + (opts.flightDate ? '; forecast for flight date ' + out.text.SS_FlightDate1 : '')]]
       .concat(out.county ? [['County', out.county]] : []).concat([['Map', out.mapUrl]]).concat(out.brief)
       .concat(out.warnings.length ? [['Warnings', out.warnings.join(' ')]] : [])
@@ -1785,7 +1866,76 @@ footer a{color:var(--muted)}
     return data;
   }
 
-  const api = { parseCoords, buildBrief, fetchAll, urls, overpassQuery, distMi, zonedMs, TFR_RELAY, mapUrl };
+  // ---------- recreational (hobby) view ----------
+  // Turns brief.rec into plain words for people flying for fun under 49 U.S.C. 44809.
+  // level: stop (no-fly, flashing red), permit (needs FAA permission first, red),
+  // unsure (a key check failed, amber), ok (no ban found, green). Never says "safe".
+  function recView(r) {
+    if (!r) return null;
+    const v = { level: 'ok', title: '', lead: [], todo: [], cautions: [], unchecked: [], apps: false, dronezone: false, ceil: null };
+    const mi = (d) => d < 0.1 ? 'right at the edge' : (d < 1 ? 'under a mile' : (Math.round(d * 10) / 10) + ' miles') + ' away';
+    const mph = (kn) => Math.round(kn * 1.15078);
+    const when = r.flightDate ? ' at your planned flight time' : ' right now';
+    const list = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+    // what could not be checked
+    if (r.airspaceFailed) v.unchecked.push('airport airspace');
+    if (!r.tfrOk) v.unchecked.push('temporary flight bans');
+    if (r.restrictFailed && r.restrictFailed.length) v.unchecked.push('military and security no-fly zones');
+    if (r.milFailed) v.unchecked.push('military bases');
+    // hard no-fly reasons
+    const stop = [];
+    const names = (k) => r.hard.filter((h) => h.kind === k).map((h) => h.name);
+    if (names('prohibited').length) stop.push('This spot is inside a no-fly zone (' + list(names('prohibited')) + '). No aircraft, drones included, may fly here.');
+    if (names('restricted').length) stop.push('This spot is inside military restricted airspace (' + list(names('restricted')) + '). It can be in use without warning, for things like live firing.');
+    if (names('security').length) stop.push('This spot is inside a national security zone where drones are banned or limited (' + list(names('security')) + ').');
+    if (r.tfrNow) stop.push('There is a temporary flight ban over this spot' + when + (r.tfrTimesUnknown ? ' (we could not load its times, so treat it as active)' : '') + '. Bans like this cover things like wildfires, VIP visits and big events.');
+    if (r.mil && r.mil.length) stop.push('This spot is on a military base (' + list(r.mil) + '). Bases do not allow drones without the base\'s own written permission.');
+    if (r.noLaanc) { stop.push('This spot is right next to ' + (r.airportName ? 'the ' + r.airportName + ' airport' : r.laancAirport ? 'the ' + r.laancAirport + ' airport' : 'an airport') + '. Drones can\'t fly here without a special FAA approval that you apply for ahead of time in FAA DroneZone.'); v.dronezone = true; }
+    if (stop.length) {
+      v.level = 'stop'; v.title = 'Do not fly here'; v.lead = stop;
+      const onlyTfr = r.tfrNow && stop.length === 1;
+      v.todo.push(onlyTfr ? 'Wait until the ban ends, or pick a spot outside it.' : 'Pick another spot outside this zone. Tap the map to drop a new pin and check again.');
+    } else if (r.controlled) {
+      v.level = 'permit'; v.title = 'Stop: you need FAA permission to fly here'; v.apps = true; v.ceil = r.gridCeil;
+      v.lead.push('This spot is in the controlled airspace around ' + (r.airportName ? 'the ' + r.airportName + ' airport' : r.laancAirport ? 'the ' + r.laancAirport + ' airport' : 'an airport') + '. You may fly here only after you get FAA permission, called LAANC. It is free, and the apps below often approve it right away.');
+      v.lead.push(r.gridCeil != null ? 'The highest you can ask for here is ' + r.gridCeil.toLocaleString('en-US') + ' ft.' : 'The app shows how high you can ask to fly here.');
+      v.todo.push('Copy the coordinates, open one of these apps, and ask for permission to fly for fun at this spot. Don\'t take off until the app says you\'re approved.');
+    } else if (r.airspaceFailed) {
+      v.level = 'unsure'; v.title = 'Don\'t fly yet: we couldn\'t check this spot';
+      v.lead.push('The FAA map didn\'t load, so we can\'t tell if this spot is near an airport or inside a no-fly zone.');
+      v.todo.push('Try the check again in a minute, or look the spot up in a B4UFLY app before you fly.');
+    } else if (v.unchecked.length) {
+      v.level = 'unsure'; v.title = 'Not fully checked yet';
+      v.lead.push('No airport permission is needed here, but some checks didn\'t finish, so we can\'t say this spot is clear.');
+      v.todo.push('Try the check again in a minute, or look the spot up in a B4UFLY app before you fly.');
+    } else {
+      v.level = 'ok'; v.title = 'No flying ban found at this spot';
+      v.lead.push('Open airspace: no airport permission is needed here.');
+    }
+    // height rule outside controlled airspace
+    if (v.level === 'ok' || v.level === 'unsure' && !r.airspaceFailed) {
+      if (r.eFloorAgl != null && r.eFloorAgl < 400) { v.ceil = r.eFloorAgl; v.lead.push('Stay below ' + r.eFloorAgl.toLocaleString('en-US') + ' ft here. Higher than that needs FAA permission.'); }
+      else { v.ceil = 400; v.lead.push('Stay at or below 400 ft above the ground.'); }
+    }
+    // cautions in plain words
+    if (r.tfrLater) v.cautions.push('A temporary flight ban covers this spot at other times. Check its times in a B4UFLY app before you fly.');
+    if (r.tfrNear) v.cautions.push('A temporary flight ban is active within 3 miles. Stay well clear of it.');
+    if (!names('restricted').length) (r.closeSua || []).forEach((x) => v.cautions.push('A military restricted area (' + x.name + ') starts ' + mi(x.d) + '. Stay well clear of it.'));
+    (r.soft || []).forEach((x) => v.cautions.push(x.kind === 'MOA'
+      ? 'Military jets train in the airspace here (' + x.name + '). They can fly low and fast, so keep your drone low and watch the sky.'
+      : 'This spot is in a military training area (' + x.name + '). Keep your drone low and watch for aircraft.'));
+    if (r.stadium) v.cautions.push('A stadium is within 3 miles. Drones are banned near large stadiums during games and big events, from an hour before until an hour after.');
+    if (v.level !== 'permit' && v.level !== 'stop' && r.nearestAirportMi != null && r.nearestAirportMi <= 3) v.cautions.push('There is an airport ' + mi(r.nearestAirportMi) + (r.nearestAirport ? ' (' + r.nearestAirport + ')' : '') + '. Watch for low planes and land if one comes near.');
+    if (r.windKn != null) {
+      const g = r.gustKn != null && r.gustKn > r.windKn + 2 ? ', gusts ' + mph(r.gustKn) + ' mph' : '';
+      if (r.windKn > 15 || (r.gustKn || 0) > 22) v.cautions.push('It is very windy' + when + ' (about ' + mph(r.windKn) + ' mph' + g + '). Small drones can get blown away. Wait for calmer weather.');
+      else if (r.windKn > 10 || (r.gustKn || 0) > 15) v.cautions.push('It is breezy' + when + ' (about ' + mph(r.windKn) + ' mph' + g + '). Keep your drone close and watch the battery.');
+    }
+    if (r.future) v.cautions.push('You picked a future date. Flight bans can be added with less than a day\'s notice, so check again on the day.');
+    return v;
+  }
+
+  const api = { parseCoords, buildBrief, recView, fetchAll, urls, overpassQuery, distMi, zonedMs, TFR_RELAY, mapUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SiteBrief = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -2879,10 +3029,15 @@ const TPL = { ss: 'JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lb
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const tpl = { ss: null, fra: null, ssName: 'built-in', fraName: 'built-in' };
 const $ = (id) => document.getElementById(id);
-let last = null, lastName = '';
+let last = null, lastName = '', lastP = null;
 
 const LABELS = { nwsPoints: 'NWS point', nwsCounty: 'County', grid: 'Forecast', airspace: 'Airspace', laanc: 'LAANC grid', dof: 'Obstacles', airports: 'Airports', sua: 'SUA', suaNear: 'SUA nearby', nda: 'Defense areas', prohibited: 'Prohibited', nsufr: 'Security areas', stadiums: 'Stadiums', kp: 'Kp', tfr: 'TFRs', overpass: 'Power lines (OSM)', milOsm: 'Military land (OSM)', metar: 'Airport obs' };
 function setStatus(map) {
+  if (document.body.classList.contains('rec')) {
+    const v = Object.values(map), w = v.filter((x) => x === 'wait').length, f = v.filter((x) => x === 'fail').length;
+    $('status').textContent = w ? 'Checking FAA and weather maps... ' + (v.length - w) + ' of ' + v.length + ' done' : 'Checked ' + v.length + ' maps' + (f ? ', ' + f + ' didn\'t load' : '') + '.';
+    return;
+  }
   $('status').innerHTML = Object.entries(map).map(([k, v]) => '<span class="src ' + v + '">' + (LABELS[k] || k) + '</span>').join('');
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -2982,8 +3137,11 @@ $('go').onclick = async () => {
     $('brief').innerHTML = last.page.lines.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td>' + (k === 'Map' && v === last.mapUrl
       ? '<a class="brief-link" href="' + esc(v) + '" target="_blank" rel="noopener">Open the pin in Google Maps</a>' : esc(v)) + '</td></tr>').join('');
     showLaanc(last.laanc, p);
+    lastP = p;
+    renderRec();
     pinToUrl(p, opts);
     $('result').hidden = false;
+    if (document.body.classList.contains('rec')) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
     Quote.refresh();
   } catch (e) {
     $('status').textContent = 'Something went wrong: ' + e.message;
@@ -3056,6 +3214,7 @@ function pinToUrl(p, opts) {
     u.searchParams.set('pin', p.lat.toFixed(5) + ',' + p.lon.toFixed(5));
     if (opts.flightDate) u.searchParams.set('date', opts.flightDate); else u.searchParams.delete('date');
     u.searchParams.set('hour', String(opts.flightHour));
+    if (document.body.classList.contains('rec')) u.searchParams.set('mode', 'rec'); else u.searchParams.delete('mode');
     history.replaceState(null, '', u.toString());
   } catch (e) {}
 }
@@ -3565,7 +3724,7 @@ const Quote = (() => {
       device: [os, model].filter(Boolean).join(', '), browser: br, inApp: IAB_NAME || 'no', installed: installed ? 'yes' : 'no',
       screen: screen.width + 'x' + screen.height + ' @' + (window.devicePixelRatio || 1) + 'x', viewport: innerWidth + 'x' + innerHeight,
       lang: navigator.language || '', tz: (Intl.DateTimeFormat().resolvedOptions().timeZone) || '', online: navigator.onLine ? 'yes' : 'no',
-      url: location.href.slice(0, 900), checks: last ? (failed.join(', ') || 'none') : 'no brief built yet', version: 'drone-site-brief-v10', ua: ua.slice(0, 900)
+      url: location.href.slice(0, 900), checks: last ? (failed.join(', ') || 'none') : 'no brief built yet', version: 'drone-site-brief-v11', ua: ua.slice(0, 900)
     };
   }
   $('fb').addEventListener('submit', async (e) => {
@@ -3590,6 +3749,70 @@ const Quote = (() => {
     }
     btn.disabled = false;
   });
+})();
+// ---------- recreational (just for fun) view ----------
+const B4UFLY = 'https://www.faa.gov/uas/recreational_fliers/where_can_i_fly/b4ufly/';
+const REC_RULES = 'https://www.faa.gov/uas/recreational_flyers';
+function renderRec() {
+  const box = $('recBox');
+  if (!last || !last.rec || !lastP) { box.innerHTML = ''; return; }
+  const v = SiteBrief.recView(last.rec), p = lastP;
+  const coords = p.lat.toFixed(5) + ', ' + p.lon.toFixed(5);
+  let btns = '';
+  if (v.apps) btns = LAANC_APPS.map(([n, u], i) => linkBtn(n, u, i === 0)).join('') + linkBtn('All FAA-approved apps', LAANC_ALL);
+  if (v.dronezone) btns = linkBtn('FAA DroneZone', DRONEZONE, true);
+  if (v.level === 'unsure') btns = linkBtn('Find a B4UFLY app', B4UFLY, true);
+  if (btns) btns += '<button type="button" id="recCopy">Copy coordinates</button>';
+  const list = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  box.innerHTML = '<div class="recban ' + v.level + '" role="' + (v.level === 'stop' || v.level === 'permit' ? 'alert' : 'status') + '">' +
+    (v.level === 'stop' ? '<span class="lamps" aria-hidden="true"><i></i><i></i></span>' : '') +
+    '<h2>' + esc(v.title) + '</h2>' + v.lead.map((t) => '<p>' + esc(t) + '</p>').join('') + v.todo.map((t) => '<p><b>' + esc(t) + '</b></p>').join('') +
+    (btns ? '<div class="btns">' + btns + '</div>' : '') + '</div>' +
+    '<div class="recfacts">' +
+    (v.unchecked.length && v.level !== 'unsure' ? '<div class="warn">We also couldn\'t check ' + esc(list(v.unchecked)) + ' this time.</div>' : '') +
+    v.cautions.map((t) => '<div class="warn">' + esc(t) + '</div>').join('') + '</div>' +
+    '<p class="note">Spot: ' + esc(coords) + (last.near ? ' (' + esc(last.near) + ')' : '') + '. ' +
+    'This check can\'t see everything, like park, city or property rules and some flight bans. Look the spot up in an <a href="' + B4UFLY + '" target="_blank" rel="noopener">FAA B4UFLY app</a> before you fly.</p>' +
+    '<details class="recrules"><summary>Rules for flying for fun</summary><ul>' +
+    '<li>Fly only for fun. Flying for pay or for a business needs a Part 107 license.</li>' +
+    '<li>Pass the free online TRUST test and carry proof when you fly.</li>' +
+    '<li>If your drone weighs 250 grams (0.55 lb) or more, register it with the FAA, put the number on the drone, carry the proof, and make sure it sends Remote ID.</li>' +
+    '<li>Keep the drone where you can see it with your own eyes, or have a spotter standing next to you.</li>' +
+    '<li>Stay at or below 400 ft in open airspace. Near airports, get permission first.</li>' +
+    '<li>Give way to every plane and helicopter, and stay out of flight bans.</li>' +
+    '</ul><p class="note">From the FAA\'s <a href="' + REC_RULES + '" target="_blank" rel="noopener">rules for recreational flyers</a>.</p></details>';
+  const cb = $('recCopy');
+  if (cb) cb.onclick = () => copyText(coords).then((ok) => {
+    cb.textContent = ok ? 'Copied ' + coords : 'Copy failed: ' + coords;
+    clearTimeout(cb._t); cb._t = setTimeout(() => { cb.textContent = 'Copy coordinates'; }, 2500);
+  });
+}
+function applyMode(m, save) {
+  const rec = m === 'rec';
+  document.body.classList.toggle('rec', rec);
+  document.body.classList.remove('recmore');
+  $('recMore').setAttribute('aria-expanded', 'false'); $('recMore').textContent = 'Show the full technical brief';
+  $('go').textContent = rec ? 'Check this spot' : 'Build brief';
+  if (save) { try { localStorage.setItem('dsb.mode', m); } catch (e) {} }
+  if (window.__lastChecks) setStatus(window.__lastChecks);
+  if (last) renderRec();
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.get('pin')) { if (rec) u.searchParams.set('mode', 'rec'); else u.searchParams.delete('mode'); history.replaceState(null, '', u.toString()); }
+  } catch (e) {}
+}
+$('recMore').onclick = () => {
+  const on = document.body.classList.toggle('recmore');
+  $('recMore').setAttribute('aria-expanded', String(on));
+  $('recMore').textContent = on ? 'Hide the full technical brief' : 'Show the full technical brief';
+};
+document.querySelectorAll('input[name=flyMode]').forEach((r) => r.addEventListener('change', () => { if (r.checked) applyMode(r.value, true); }));
+(() => {
+  let m = (new URLSearchParams(location.search).get('mode') || '').toLowerCase();
+  if (m !== 'rec' && m !== 'p107' && m !== '107') { try { m = localStorage.getItem('dsb.mode') || 'p107'; } catch (e) { m = 'p107'; } }
+  if (m !== 'rec') m = 'p107';
+  const r = document.querySelector('input[name=flyMode][value="' + m + '"]'); if (r) r.checked = true;
+  applyMode(m, false);
 })();
 $('loc').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
 (() => {
