@@ -1890,11 +1890,17 @@ body:not(.rec) .rec-only{display:none!important}
     if (names('security').length) stop.push('This spot is inside a national security zone where drones are banned or limited (' + list(names('security')) + ').');
     if (r.tfrNow) stop.push('There is a temporary flight ban over this spot' + when + (r.tfrTimesUnknown ? ' (we could not load its times, so treat it as active)' : '') + '. Bans like this cover things like wildfires, VIP visits and big events.');
     if (r.mil && r.mil.length) stop.push('This spot is on a military base (' + list(r.mil) + '). Bases do not allow drones without the base\'s own written permission.');
-    if (r.noLaanc) { stop.push('This spot is right next to ' + (r.airportName ? 'the ' + r.airportName + ' airport' : r.laancAirport ? 'the ' + r.laancAirport + ' airport' : 'an airport') + '. Drones can\'t fly here without a special FAA approval that you apply for ahead of time in FAA DroneZone.'); v.dronezone = true; }
+    if (r.noLaanc) {
+      const ap = 'This spot is right next to ' + (r.airportName ? 'the ' + r.airportName + ' airport' : r.laancAirport ? 'the ' + r.laancAirport + ' airport' : 'an airport') + '.';
+      // FAA facility map ceiling of 0 ft: recreational flyers may only ask up to the map ceiling, so no approval is possible here.
+      if (r.gridCeil === 0) stop.push(ap + ' Recreational flyers can\'t get FAA approval to fly here.');
+      // No facility map at this airport: recreational flyers can ask in FAA DroneZone (daytime only, up to 45 days).
+      else { stop.push(ap + ' Drones can\'t fly here without FAA approval. Recreational flyers can ask for it in FAA DroneZone, for daytime flights only, and it can take up to 45 days.'); v.dronezone = true; }
+    }
     if (stop.length) {
       v.level = 'stop'; v.title = 'Do not fly here'; v.lead = stop;
       const onlyTfr = r.tfrNow && stop.length === 1;
-      v.todo.push(onlyTfr ? 'Wait until the ban ends, or pick a spot outside it.' : 'Pick another spot outside this zone. Tap the map to drop a new pin and check again.');
+      v.todo.push(onlyTfr ? 'Wait until the ban ends, or pick a spot outside it.' : 'Pick another spot outside this area. Tap the map to drop a new pin and check again.');
     } else if (r.controlled) {
       v.level = 'permit'; v.title = 'Stop: you need FAA permission to fly here'; v.apps = true; v.ceil = r.gridCeil;
       v.lead.push('This spot is in the controlled airspace around ' + (r.airportName ? 'the ' + r.airportName + ' airport' : r.laancAirport ? 'the ' + r.laancAirport + ' airport' : 'an airport') + '. You may fly here only after you get FAA permission, called LAANC. It is free, and the apps below often approve it right away.');
