@@ -1906,7 +1906,8 @@ body:not(.rec) .rec-only{display:none!important}
       v.todo.push('Try the check again in a minute, or look the spot up in a B4UFLY app before you fly.');
     } else if (v.unchecked.length) {
       v.level = 'unsure'; v.title = 'Not fully checked yet';
-      v.lead.push('No airport permission is needed here, but some checks didn\'t finish, so we can\'t say this spot is clear.');
+      const u = v.unchecked, us = u.length > 1 ? u.slice(0, -1).join(', ') + ' and ' + u[u.length - 1] : u[0];
+      v.lead.push('No airport permission is needed here, but we couldn\'t check ' + us + ', so we can\'t say this spot is clear.');
       v.todo.push('Try the check again in a minute, or look the spot up in a B4UFLY app before you fly.');
     } else {
       v.level = 'ok'; v.title = 'No flying ban found at this spot';
