@@ -825,6 +825,13 @@ body:not(.rec) .rec-only{display:none!important}
 .reclist li{margin:6px 0}
 .recfacts{margin:0 0 12px}
 .recfacts .warn{font-weight:400}
+.retrybox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.retrybox .retrybtn{padding:7px 12px;font-size:14px;border-radius:8px;border:1px solid var(--warn);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.retrybox .retrybtn:disabled{opacity:.7;cursor:wait}
+.retrybox .retrynote{flex-basis:100%}
+.retrybox.done{margin:6px 0;padding:8px 10px;border-left:4px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.recban .retrybox.inban{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.35)}
+.recban .retrybox .retrybtn{background:#fff;color:#7a3a00;border-color:#fff}
 .recrules{margin:10px 0 0}
 .recrules ul{margin:6px 0 0;padding-left:20px;font-size:14px}
 .recrules li{margin:4px 0}
@@ -1803,8 +1810,12 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
   function uniq(a) { return a.filter((x, i) => a.indexOf(x) === i); }
 
   // ---------- fetching (browser) ----------
-  async function fetchAll(p, opts, onProgress) {
-    const u = urls(p), data = {};
+  // retry (optional): { data, keys } re-runs only the lookups named in keys and keeps
+  // every other result from the earlier run in data, so a failed check can be tried
+  // again without rebuilding the whole brief.
+  async function fetchAll(p, opts, onProgress, retry) {
+    const u = urls(p), data = retry && retry.data ? Object.assign({}, retry.data) : {};
+    const want = retry && retry.keys ? (k) => retry.keys.indexOf(k) >= 0 : () => true;
     // The FAA map service (ArcGIS) now and then drops a burst of requests or answers with a
     // transient error, so its lookups get two more tries with a short pause before they count as failed.
     const get = async (key, url, init, ms) => {
@@ -1878,24 +1889,30 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
         data[key + 'Log'] = log;
         if (onProgress) onProgress(key, !!won);
     };
+    const one = (key, ms) => want(key) ? get(key, u[key], null, ms) : null;
     await Promise.all([
       (async () => {
-        await get('nwsPoints', u.nwsPoints);
-        const pr = data.nwsPoints && data.nwsPoints.properties;
-        if (pr) await Promise.all([pr.county ? get('nwsCounty', pr.county) : null, pr.forecastGridData ? get('grid', pr.forecastGridData) : null]);
+        const reCounty = want('nwsCounty'), reGrid = want('grid');
+        if (want('nwsPoints')) await get('nwsPoints', u.nwsPoints);
+        else if (!reCounty && !reGrid) return;
+        const pr = data.nwsPoints && !(data.nwsPoints instanceof Error) && data.nwsPoints.properties;
+        const again = want('nwsPoints');
+        if (pr) await Promise.all([pr.county && (again || reCounty) ? get('nwsCounty', pr.county) : null,
+          pr.forecastGridData && (again || reGrid) ? get('grid', pr.forecastGridData) : null]);
       })(),
-      get('airspace', u.airspace), get('laanc', u.laanc), get('dof', u.dof), get('airports', u.airports),
-      get('sua', u.sua), get('suaNear', u.suaNear), get('nda', u.nda), get('prohibited', u.prohibited), get('nsufr', u.nsufr), get('stadiums', u.stadiums),
-      get('kp', u.kp), get('tfr', u.tfr, null, 25000),
+      one('airspace'), one('laanc'), one('dof'), one('airports'),
+      one('sua'), one('suaNear'), one('nda'), one('prohibited'), one('nsufr'), one('stadiums'),
+      one('kp'), one('tfr', 25000),
       (async () => {
         // one map server at a time: public servers turn away a second query from the same browser
-        await runOverpass('overpass', overpassQuery(p), u.overpassMirrors);
+        if (want('overpass')) await runOverpass('overpass', overpassQuery(p), u.overpassMirrors);
+        if (!want('milOsm')) return;
         const okHost = (data.overpassLog || []).filter((l) => / ok /.test(l)).map((l) => l.split(' ')[0])[0];
         const first = u.overpassMirrors.filter((m) => okHost && m.split('/')[2] === okHost);
         await runOverpass('milOsm', militaryQuery(p), first.concat(u.overpassMirrors.filter((m) => first.indexOf(m) < 0)));
       })()
     ]);
-    if (!opts.flightDate) {
+    if (!opts.flightDate && want('metar')) {
       let id = null, best = 1e9;
       const ap = data.airports && data.airports.features;
       if (ap) for (const f of ap) {
@@ -3190,28 +3207,100 @@ $('go').onclick = async () => {
   PinMap.set(p.lat, p.lon);
   const opts = { lat: p.lat, lon: p.lon, pilot: $('pic').value.trim(), missionId: $('mid').value.trim(), client: $('cli').value.trim(), flightDate: $('fdate').value || null, flightHour: +$('fhour').value || 10 };
   $('go').disabled = true; $('result').hidden = true;
-  window.__checksDone = false;
+  window.__checksDone = false; retryNote = null;
   const st = {}; Object.keys(LABELS).forEach((k) => { if (k !== 'metar' || !opts.flightDate) st[k] = 'wait'; }); setStatus(st); window.__lastChecks = st;
   try {
     const data = await SiteBrief.fetchAll(p, opts, (k, ok) => { st[k] = ok ? 'ok' : 'fail'; setStatus(st); });
+    // a lookup that never ran because the one it depends on failed counts as failed
+    Object.keys(st).forEach((k) => { if (st[k] === 'wait') st[k] = 'fail'; });
     window.__checksDone = true; setStatus(st, true);
-    last = SiteBrief.buildBrief(data, opts);
-    lastName = (opts.missionId || (p.lat.toFixed(4) + '_' + p.lon.toFixed(4))).replace(/[^\w.-]+/g, '_');
-    $('warns').innerHTML = last.warnings.map((w) => '<div class="warn' + (/^(Airspace NOT checked|This pin is on a military|Special airspace at this pin)/.test(w) ? ' stop' : '') + '">' + esc(w) + '</div>').join('');
-    $('brief').innerHTML = last.page.lines.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td>' + (k === 'Map' && v === last.mapUrl
-      ? '<a class="brief-link" href="' + esc(v) + '" target="_blank" rel="noopener">Open the pin in Google Maps</a>' : esc(v)) + '</td></tr>').join('');
-    showLaanc(last.laanc, p);
-    lastP = p;
-    renderRec();
+    lastData = data; lastOpts = opts;
+    showBrief(data, opts, p);
     pinToUrl(p, opts);
     $('result').hidden = false;
     if (document.body.classList.contains('rec')) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    Quote.refresh();
   } catch (e) {
     $('status').textContent = 'Something went wrong: ' + e.message;
   }
   $('go').disabled = false;
 };
+
+// Draws the brief from looked-up data (used by Build brief and by Retry failed checks).
+function showBrief(data, opts, p) {
+  last = SiteBrief.buildBrief(data, opts);
+  lastName = (opts.missionId || (p.lat.toFixed(4) + '_' + p.lon.toFixed(4))).replace(/[^\w.-]+/g, '_');
+  $('warns').innerHTML = retryBox('pro') + last.warnings.map((w) => '<div class="warn' + (/^(Airspace NOT checked|This pin is on a military|Special airspace at this pin)/.test(w) ? ' stop' : '') + '">' + esc(w) + '</div>').join('');
+  $('brief').innerHTML = last.page.lines.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td>' + (k === 'Map' && v === last.mapUrl
+    ? '<a class="brief-link" href="' + esc(v) + '" target="_blank" rel="noopener">Open the pin in Google Maps</a>' : esc(v)) + '</td></tr>').join('');
+  showLaanc(last.laanc, p);
+  lastP = p;
+  renderRec();
+  wireRetry();
+  Quote.refresh();
+}
+
+// ---- Retry failed checks ----
+// Lookups that timed out or failed (or never ran because the one they depend on failed)
+// can be tried again in one tap. Only those are fetched again; everything that worked is kept.
+let lastData = null, lastOpts = null, retryNote = null, retrying = false;
+function failedChecks() {
+  const st = window.__lastChecks;
+  if (!st || !window.__checksDone) return [];
+  return Object.keys(st).filter((k) => st[k] === 'fail' || st[k] === 'wait');
+}
+function retryBox(where) {
+  const keys = failedChecks();
+  if (!keys.length && !retryNote) return '';
+  const names = keys.map((k) => LABELS[k] || k), nm = (a) => a.map((k) => LABELS[k] || k).join(', ');
+  // what the last retry brought back, in the words for this view
+  let note = '';
+  if (retryNote && retryNote.err) note = 'The retry didn\'t finish: ' + retryNote.err;
+  else if (retryNote) {
+    const b = retryNote.back, st = retryNote.still;
+    if (!st.length) note = b.length === 1 ? 'That check loaded this time.' : 'All ' + b.length + ' checks loaded this time.';
+    else if (where === 'pro') note = (b.length ? 'Loaded this time: ' + nm(b) + '. ' : '') + 'Still not loading: ' + nm(st) + '. The service may be down; try again in a minute.';
+    else note = (b.length ? b.length + ' came back this time. ' : '') + (st.length === 1 ? '1 still isn\'t loading' : st.length + ' still aren\'t loading') + '. The service may be down; try again in a minute.';
+  }
+  const head = keys.length ? (where === 'pro'
+    ? (keys.length === 1 ? '1 check didn\'t load: ' : keys.length + ' checks didn\'t load: ') + names.join(', ') + '.'
+    : (keys.length === 1 ? '1 map didn\'t load.' : keys.length + ' maps didn\'t load.')) : '';
+  return '<div class="retrybox' + (!keys.length ? ' done' : where === 'rec' ? ' inban' : ' warn') + '">' +
+    (head && where !== 'rec' ? '<span class="retryhead">' + esc(head) + '</span> ' : '') +
+    (keys.length ? '<button type="button" class="retrybtn"' + (retrying ? ' disabled' : '') + '>' + (retrying ? 'Retrying...' : 'Retry failed checks') + '</button>' : '') +
+    (note ? '<span class="retrynote" role="status">' + esc(note) + '</span>' : '') + '</div>';
+}
+function wireRetry() {
+  document.querySelectorAll('.retrybtn').forEach((b) => { b.onclick = retryFailed; });
+}
+async function retryFailed() {
+  if (retrying || !lastData || !lastP || !lastOpts) return;
+  const keys = failedChecks();
+  if (!keys.length) return;
+  const st = window.__lastChecks;
+  retrying = true; retryNote = null;
+  $('go').disabled = true;
+  document.querySelectorAll('.retrybtn').forEach((b) => { b.disabled = true; b.textContent = 'Retrying...'; });
+  keys.forEach((k) => { st[k] = 'wait'; });
+  window.__checksDone = false; setStatus(st);
+  try {
+    const data = await SiteBrief.fetchAll(lastP, lastOpts, (k, ok) => { st[k] = ok ? 'ok' : 'fail'; setStatus(st); }, { data: lastData, keys: keys });
+    // a lookup that still did not run (its parent failed again) counts as failed
+    keys.forEach((k) => { if (st[k] === 'wait') st[k] = 'fail'; });
+    window.__checksDone = true; setStatus(st, true);
+    retryNote = { back: keys.filter((k) => st[k] === 'ok'), still: keys.filter((k) => st[k] !== 'ok') };
+    lastData = data;
+    retrying = false;
+    showBrief(data, lastOpts, lastP);
+  } catch (e) {
+    keys.forEach((k) => { if (st[k] === 'wait') st[k] = 'fail'; });
+    window.__checksDone = true; setStatus(st, true);
+    retrying = false;
+    retryNote = { back: [], still: keys, err: e.message };
+    showBrief(lastData, lastOpts, lastP);
+  }
+  retrying = false;
+  $('go').disabled = false;
+}
 
 // Main FAA-approved LAANC apps (FAA list: faa.gov/uas/getting_started/laanc). None take a location from a link.
 const LAANC_APPS = [['Aloft', 'https://www.aloft.ai/download/'], ['AirHub (Airspace Link)', 'https://portal.airspacelink.com/'], ['Wing OpenSky', 'https://wing.com/opensky/']];
@@ -3831,9 +3920,10 @@ function renderRec() {
   box.innerHTML = '<div class="recban ' + v.level + '" role="' + (v.level === 'stop' || v.level === 'permit' ? 'alert' : 'status') + '">' +
     (v.level === 'stop' ? '<span class="lamps" aria-hidden="true"><i></i><i></i></span>' : '') +
     '<h2>' + esc(v.title) + '</h2>' + v.lead.map((t) => '<p>' + esc(t) + '</p>').join('') + v.todo.map((t) => '<p><b>' + esc(t) + '</b></p>').join('') +
-    (btns ? '<div class="btns">' + btns + '</div>' : '') + '</div>' +
+    (btns ? '<div class="btns">' + btns + '</div>' : '') + (v.level === 'unsure' ? retryBox('rec') : '') + '</div>' +
     '<div class="recfacts">' +
     (v.unchecked.length && v.level !== 'unsure' ? '<div class="warn">We also couldn\'t check ' + esc(list(v.unchecked)) + ' this time.</div>' : '') +
+    (v.level !== 'unsure' ? retryBox('recfacts') : '') +
     v.cautions.map((t) => '<div class="warn">' + esc(t) + '</div>').join('') + '</div>' +
     '<p class="note">Spot: ' + esc(coords) + (last.near ? ' (' + esc(last.near) + ')' : '') + '. ' +
     'This check can\'t see everything, like park, city or property rules and some flight bans. Look the spot up in an <a href="' + B4UFLY + '" target="_blank" rel="noopener">FAA B4UFLY app</a> before you fly.</p>' +
@@ -3854,7 +3944,7 @@ function applyMode(m, save) {
   $('go').textContent = rec ? 'Check this spot' : 'Build brief';
   if (save) { try { localStorage.setItem('dsb.mode', m); } catch (e) {} }
   if (window.__lastChecks) setStatus(window.__lastChecks, window.__checksDone);
-  if (last) renderRec();
+  if (last) { renderRec(); wireRetry(); }
   try {
     const u = new URL(location.href);
     if (u.searchParams.get('pin')) { if (rec) u.searchParams.set('mode', 'rec'); else u.searchParams.delete('mode'); history.replaceState(null, '', u.toString()); }
