@@ -3032,10 +3032,11 @@ const $ = (id) => document.getElementById(id);
 let last = null, lastName = '', lastP = null;
 
 const LABELS = { nwsPoints: 'NWS point', nwsCounty: 'County', grid: 'Forecast', airspace: 'Airspace', laanc: 'LAANC grid', dof: 'Obstacles', airports: 'Airports', sua: 'SUA', suaNear: 'SUA nearby', nda: 'Defense areas', prohibited: 'Prohibited', nsufr: 'Security areas', stadiums: 'Stadiums', kp: 'Kp', tfr: 'TFRs', overpass: 'Power lines (OSM)', milOsm: 'Military land (OSM)', metar: 'Airport obs' };
-function setStatus(map) {
+function setStatus(map, done) {
   if (document.body.classList.contains('rec')) {
     const v = Object.values(map), w = v.filter((x) => x === 'wait').length, f = v.filter((x) => x === 'fail').length;
-    $('status').textContent = w ? 'Checking FAA and weather maps... ' + (v.length - w) + ' of ' + v.length + ' done' : 'Checked ' + v.length + ' maps' + (f ? ', ' + f + ' didn\'t load' : '') + '.';
+    const n = v.length - w;
+    $('status').textContent = w && !done ? 'Checking FAA and weather maps... ' + n + ' of ' + v.length + ' done' : 'Checked ' + n + ' maps' + (f ? ', ' + f + ' didn\'t load' : '') + '.';
     return;
   }
   $('status').innerHTML = Object.entries(map).map(([k, v]) => '<span class="src ' + v + '">' + (LABELS[k] || k) + '</span>').join('');
@@ -3128,9 +3129,11 @@ $('go').onclick = async () => {
   PinMap.set(p.lat, p.lon);
   const opts = { lat: p.lat, lon: p.lon, pilot: $('pic').value.trim(), missionId: $('mid').value.trim(), client: $('cli').value.trim(), flightDate: $('fdate').value || null, flightHour: +$('fhour').value || 10 };
   $('go').disabled = true; $('result').hidden = true;
+  window.__checksDone = false;
   const st = {}; Object.keys(LABELS).forEach((k) => { if (k !== 'metar' || !opts.flightDate) st[k] = 'wait'; }); setStatus(st); window.__lastChecks = st;
   try {
     const data = await SiteBrief.fetchAll(p, opts, (k, ok) => { st[k] = ok ? 'ok' : 'fail'; setStatus(st); });
+    window.__checksDone = true; setStatus(st, true);
     last = SiteBrief.buildBrief(data, opts);
     lastName = (opts.missionId || (p.lat.toFixed(4) + '_' + p.lon.toFixed(4))).replace(/[^\w.-]+/g, '_');
     $('warns').innerHTML = last.warnings.map((w) => '<div class="warn' + (/^(Airspace NOT checked|This pin is on a military|Special airspace at this pin)/.test(w) ? ' stop' : '') + '">' + esc(w) + '</div>').join('');
@@ -3794,7 +3797,7 @@ function applyMode(m, save) {
   $('recMore').setAttribute('aria-expanded', 'false'); $('recMore').textContent = 'Show the full technical brief';
   $('go').textContent = rec ? 'Check this spot' : 'Build brief';
   if (save) { try { localStorage.setItem('dsb.mode', m); } catch (e) {} }
-  if (window.__lastChecks) setStatus(window.__lastChecks);
+  if (window.__lastChecks) setStatus(window.__lastChecks, window.__checksDone);
   if (last) renderRec();
   try {
     const u = new URL(location.href);
