@@ -1719,7 +1719,7 @@ body:not(.rec) .rec-only{display:none!important}
         tfrTimesUnknown: tfrOver.some((i) => !i.detailOk),
         mil: recMil, milFailed: !milOsm,
         stadium: !!(ok(data.stadiums) && (data.stadiums.features || []).length), closeSua: closeSua,
-        nearestAirportMi: strips.length ? strips[0].d : null, nearestAirport: strips.length ? strips[0].label.replace(/ \d+(\.\d+)? mi [NSEW]+$/, '') : null,
+        nearestAirportMi: strips.length ? strips[0].d : null, nearestAirport: strips.length ? (strips[0].label.replace(/ \d+(\.\d+)? mi [NSEW]+$/, '').replace(/\s*\([^)]*\)/g, '').split(/\s+/).filter((w) => !/^(K[A-Z0-9]{3}|[A-Z0-9]*\d[A-Z0-9]*)$/.test(w)).join(' ').replace(/\bRgnl\b/g, 'Regional').replace(/\bMuni\b/g, 'Municipal').replace(/\bFld\b/g, 'Field').replace(/\bIntl\b/g, 'International').trim() || null) : null,
         airportsFailed: !aptOk,
         windKn: wx && wx.w != null ? wx.w : null, gustKn: wx && wx.gu != null ? wx.gu : null,
         future: out.future, flightDate: opts.flightDate || null, sunset: out.sunset || null, near: out.near || null
