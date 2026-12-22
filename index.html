@@ -704,6 +704,7 @@ td:first-child{color:var(--muted);width:34%;white-space:nowrap}
 .warn{border-left:4px solid var(--warn);padding:8px 10px;margin:6px 0;background:color-mix(in srgb,var(--warn) 10%,transparent)}
 .warn.stop{border-left-color:#c62828;background:color-mix(in srgb,#c62828 12%,transparent);font-weight:600}
 .note{font-size:13px;color:var(--muted)}
+.fhint{display:block;margin-top:4px}
 .ffreview{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;margin:12px 0 0;font-size:14px}
 .ffreview h3{margin:0 0 4px;font-size:16px}
 .ffreview p{margin:6px 0}
@@ -893,7 +894,7 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
     </div>
     <div class="row">
       <div><label for="fdate">Planned flight date (blank = right now)</label><input id="fdate" type="date"></div>
-      <div><label for="fhour">Flight hour, 24h local</label><input id="fhour" type="number" min="0" max="23" value="10"></div>
+      <div><label for="fhour">Expected time you'll fly</label><select id="fhour"><option value="0">12 AM (midnight)</option><option value="1">1 AM (01:00)</option><option value="2">2 AM (02:00)</option><option value="3">3 AM (03:00)</option><option value="4">4 AM (04:00)</option><option value="5">5 AM (05:00)</option><option value="6">6 AM (06:00)</option><option value="7">7 AM (07:00)</option><option value="8">8 AM (08:00)</option><option value="9">9 AM (09:00)</option><option value="10" selected>10 AM (10:00)</option><option value="11">11 AM (11:00)</option><option value="12">12 PM (noon)</option><option value="13">1 PM (13:00)</option><option value="14">2 PM (14:00)</option><option value="15">3 PM (15:00)</option><option value="16">4 PM (16:00)</option><option value="17">5 PM (17:00)</option><option value="18">6 PM (18:00)</option><option value="19">7 PM (19:00)</option><option value="20">8 PM (20:00)</option><option value="21">9 PM (21:00)</option><option value="22">10 PM (22:00)</option><option value="23">11 PM (23:00)</option></select><span class="note fhint">Your local time. It picks the weather forecast for that hour on the date you chose. With no date, it checks right now.</span></div>
     </div>
     <div class="btns">
       <button class="primary" id="go">Build brief</button>
@@ -3205,14 +3206,12 @@ $('go').onclick = async () => {
   if (!p) { $('status').textContent = 'I could not read coordinates from that. Try "38.12, -98.03" or a Google Maps link with the pin in it.'; return; }
   $('loc').value = p.lat.toFixed(5) + ', ' + p.lon.toFixed(5);
   PinMap.set(p.lat, p.lon);
-  const opts = { lat: p.lat, lon: p.lon, pilot: $('pic').value.trim(), missionId: $('mid').value.trim(), client: $('cli').value.trim(), flightDate: $('fdate').value || null, flightHour: +$('fhour').value || 10 };
+  const opts = { lat: p.lat, lon: p.lon, pilot: $('pic').value.trim(), missionId: $('mid').value.trim(), client: $('cli').value.trim(), flightDate: $('fdate').value || null, flightHour: $('fhour').value === '' ? 10 : +$('fhour').value };
   $('go').disabled = true; $('result').hidden = true;
   window.__checksDone = false; retryNote = null;
   const st = {}; Object.keys(LABELS).forEach((k) => { if (k !== 'metar' || !opts.flightDate) st[k] = 'wait'; }); setStatus(st); window.__lastChecks = st;
   try {
-    const data = await SiteBrief.fetchAll(p, opts, (k, ok) => { st[k] = ok ? 'ok' : 'fail'; setStatus(st); });
-    // a lookup that never ran because the one it depends on failed counts as failed
-    Object.keys(st).forEach((k) => { if (st[k] === 'wait') st[k] = 'fail'; });
+    const data = await runChecks(p, opts, st);
     window.__checksDone = true; setStatus(st, true);
     lastData = data; lastOpts = opts;
     showBrief(data, opts, p);
@@ -3237,6 +3236,33 @@ function showBrief(data, opts, p) {
   renderRec();
   wireRetry();
   Quote.refresh();
+}
+
+// ---- Quiet automatic retries ----
+// A lookup that fails is tried again on its own, after a short pause, before anything shows
+// as failed, so a one-off hiccup never reaches the visitor. While that happens the check stays
+// "waiting" (no red). Only what still fails after the automatic tries shows the Retry button.
+// The extra tries stop once the checks have run AUTO_RETRY_BUDGET ms, so a service that is
+// down doesn't keep the visitor waiting long.
+const AUTO_RETRY_PAUSES = [1500, 3000], AUTO_RETRY_BUDGET = 25000;
+async function runChecks(p, opts, st, base, keys) {
+  const t0 = Date.now();
+  let data = base;
+  for (let pass = 0; ; pass++) {
+    const more = pass < AUTO_RETRY_PAUSES.length;
+    if (keys) keys.forEach((k) => { st[k] = 'wait'; });
+    setStatus(st);
+    data = await SiteBrief.fetchAll(p, opts, (k, ok) => { st[k] = ok ? 'ok' : more ? 'wait' : 'fail'; setStatus(st); },
+      keys ? { data: data, keys: keys } : undefined);
+    // a lookup that never ran because the one it depends on failed also counts as not loaded
+    const failed = Object.keys(st).filter((k) => st[k] !== 'ok');
+    if (!failed.length || !more || Date.now() - t0 > AUTO_RETRY_BUDGET) break;
+    window.__autoRetries = (window.__autoRetries || 0) + 1;
+    await new Promise((r) => setTimeout(r, AUTO_RETRY_PAUSES[pass]));
+    keys = failed;
+  }
+  Object.keys(st).forEach((k) => { if (st[k] === 'wait') st[k] = 'fail'; });
+  return data;
 }
 
 // ---- Retry failed checks ----
@@ -3283,9 +3309,7 @@ async function retryFailed() {
   keys.forEach((k) => { st[k] = 'wait'; });
   window.__checksDone = false; setStatus(st);
   try {
-    const data = await SiteBrief.fetchAll(lastP, lastOpts, (k, ok) => { st[k] = ok ? 'ok' : 'fail'; setStatus(st); }, { data: lastData, keys: keys });
-    // a lookup that still did not run (its parent failed again) counts as failed
-    keys.forEach((k) => { if (st[k] === 'wait') st[k] = 'fail'; });
+    const data = await runChecks(lastP, lastOpts, st, lastData, keys);
     window.__checksDone = true; setStatus(st, true);
     retryNote = { back: keys.filter((k) => st[k] === 'ok'), still: keys.filter((k) => st[k] !== 'ok') };
     lastData = data;
