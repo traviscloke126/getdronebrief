@@ -712,6 +712,7 @@ td:first-child{color:var(--muted);width:34%;white-space:nowrap}
 .warn{border-left:4px solid var(--warn);padding:8px 10px;margin:6px 0;background:color-mix(in srgb,var(--warn) 10%,transparent)}
 .warn.stop{border-left-color:#c62828;background:color-mix(in srgb,#c62828 12%,transparent);font-weight:600}
 .note{font-size:13px;color:var(--muted)}
+.locmatch{margin:6px 0 0}
 .fhint{display:block;margin-top:4px}
 .ffreview{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;margin:12px 0 0;font-size:14px}
 .ffreview h3{margin:0 0 4px;font-size:16px}
@@ -875,8 +876,9 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
     </div>
     <p class="disclaim pro-input">Planning check only, built from free public data. It is not an FAA authorization or an official briefing. The pilot in command is responsible for every flight.</p>
     <p class="disclaim rec-only">A quick check using free public maps. It is not FAA permission, and it can't see every rule. You are responsible for flying safely and legally.</p>
-    <label for="loc">Coordinates or Google Maps link</label>
-    <input id="loc" type="text" placeholder="38.12, -98.03  or paste a maps link" autocomplete="off">
+    <label for="loc">Address, coordinates, or Google Maps link</label>
+    <input id="loc" type="text" placeholder="123 Main St, Hutchinson, KS  or  38.12, -98.03" autocomplete="off">
+    <p class="note locmatch" id="locMatch" role="status" hidden></p>
     <div id="mapWrap">
       <div id="map" role="application" aria-label="Map. Tap to drop the pin."></div>
       <div class="maptools">
@@ -1066,7 +1068,7 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
     </details>
   </div>
 </main>
-<footer>Free planning tool. Uses public FAA, NWS, NOAA and OpenStreetMap data. A free, non-LAANC alternative to B4UFLY for pre-flight site and risk briefs; LAANC approval still comes from an FAA-approved app. Built by <a href="https://apexvectoruas.com/" target="_blank" rel="noopener">Apex Vector LLC</a>, commercial drone mapping and inspections in central Kansas. <a href="#fbCard" id="fbLink">Report a problem or request a feature</a><br>Visits are counted with Cloudflare Web Analytics, no cookies.</footer>
+<footer>Free planning tool. Uses public FAA, NWS, NOAA, U.S. Census and OpenStreetMap data. A free, non-LAANC alternative to B4UFLY for pre-flight site and risk briefs; LAANC approval still comes from an FAA-approved app. Built by <a href="https://apexvectoruas.com/" target="_blank" rel="noopener">Apex Vector LLC</a>, commercial drone mapping and inspections in central Kansas. <a href="#fbCard" id="fbLink">Report a problem or request a feature</a><br>Visits are counted with Cloudflare Web Analytics, no cookies.</footer>
 
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -3148,7 +3150,7 @@ const PinMap = (() => {
   let onSat = true; sat.addTo(map);
   let loaded = 0, failed = 0;
   const watch = (lyr) => lyr.on('tileload', () => { loaded++; $('mapHint').textContent = 'Or tap the map to drop the pin. Drag the pin to fine-tune it.'; })
-    .on('tileerror', () => { failed++; if (!loaded && failed > 3) $('mapHint').textContent = 'The map could not load (no signal?). You can still type or paste coordinates above.'; });
+    .on('tileerror', () => { failed++; if (!loaded && failed > 3) $('mapHint').textContent = 'The map could not load (no signal?). You can still type an address or coordinates above.'; });
   sat.eachLayer(watch); watch(street);
   $('mapLayer').onclick = () => {
     if (onSat) { map.removeLayer(sat); street.addTo(map); $('mapLayer').textContent = 'Satellite'; }
@@ -3163,12 +3165,12 @@ const PinMap = (() => {
     ll = L.latLng(ll).wrap();
     if (!pin) {
       pin = L.marker(ll, { icon: icon, draggable: true, autoPan: true, keyboard: true, title: 'Pin' }).addTo(map);
-      pin.on('dragend', () => { const w = pin.getLatLng().wrap(); pin.setLatLng(w); $('loc').value = fmt(w); });
+      pin.on('dragend', () => { const w = pin.getLatLng().wrap(); pin.setLatLng(w); $('loc').value = fmt(w); clearLocMatch(); });
     } else pin.setLatLng(ll);
     if (recenter) map.setView(ll, Math.max(map.getZoom(), 15));
     return ll;
   }
-  map.on('click', (e) => { const ll = place(e.latlng, false); $('loc').value = fmt(ll); });
+  map.on('click', (e) => { const ll = place(e.latlng, false); $('loc').value = fmt(ll); clearLocMatch(); });
   // typed or pasted coordinates move the pin
   let t = null;
   $('loc').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { const q = SiteBrief.parseCoords($('loc').value); if (q) place([q.lat, q.lon], true); }, 500); });
@@ -3189,6 +3191,35 @@ function locHelp(lead, showHow) {
   } else $('locMsg').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 function clearLocHelp() { $('locMsg').hidden = true; }
+function clearLocMatch() { const m = $('locMatch'); if (m) { m.hidden = true; m.innerHTML = ''; } }
+$('loc').addEventListener('input', clearLocMatch);
+
+// ---- street address lookup ----
+// Only runs when what was typed isn't coordinates or a map link, and only when Build/Check is pressed
+// (never while typing). U.S. Census geocoder first (free, US street addresses); if it finds nothing or
+// can't be reached, OpenStreetMap's Nominatim (one request per press, as its usage policy asks).
+async function findAddress(q) {
+  const get = async (url) => {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 9000);
+    try { const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json' } }); return r.ok ? await r.json() : null; }
+    catch (e) { return null; } finally { clearTimeout(tm); }
+  };
+  const c = await get('https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?benchmark=Public_AR_Current&format=json&address=' + encodeURIComponent(q));
+  const m = c && c.result && c.result.addressMatches && c.result.addressMatches[0];
+  if (m && m.coordinates && isFinite(m.coordinates.y) && isFinite(m.coordinates.x))
+    return { lat: +m.coordinates.y, lon: +m.coordinates.x, label: m.matchedAddress, src: 'census' };
+  const n = await get('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=' + encodeURIComponent(q));
+  const h = Array.isArray(n) && n[0];
+  if (h && isFinite(+h.lat) && isFinite(+h.lon)) return { lat: +h.lat, lon: +h.lon, label: h.display_name, src: 'osm' };
+  return null;
+}
+function showLocMatch(g) {
+  const m = $('locMatch'); if (!m) return;
+  const src = g.src === 'census' ? 'U.S. Census'
+    : '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+  m.innerHTML = 'Found: <b>' + esc(g.label) + '</b> (' + src + '). Check that the pin is on the right spot, and drag it if not.';
+  m.hidden = false;
+}
 $('loc').addEventListener('input', clearLocHelp);
 if ($('map')) $('map').addEventListener('click', clearLocHelp);
 $('here').onclick = () => {
@@ -3210,8 +3241,17 @@ $('here').onclick = () => {
 
 $('go').onclick = async () => {
   clearLocHelp();
-  const p = SiteBrief.parseCoords($('loc').value);
-  if (!p) { $('status').textContent = 'I could not read coordinates from that. Try "38.12, -98.03" or a Google Maps link with the pin in it.'; return; }
+  let p = SiteBrief.parseCoords($('loc').value);
+  if (!p) {
+    const q = $('loc').value.trim();
+    if (q.length < 5 || !/[a-z]/i.test(q)) { clearLocMatch(); $('status').textContent = 'Type a street address with the city and state, coordinates like "38.12, -98.03", or a Google Maps link. Or tap the map to drop the pin.'; return; }
+    $('go').disabled = true; clearLocMatch(); $('status').textContent = 'Looking up that address...';
+    const g = await findAddress(q);
+    $('go').disabled = false;
+    if (!g) { $('status').textContent = 'I couldn\'t find that address. Check the spelling and add the city and state, or tap the map to drop the pin.'; return; }
+    p = { lat: g.lat, lon: g.lon };
+    showLocMatch(g);
+  }
   $('loc').value = p.lat.toFixed(5) + ', ' + p.lon.toFixed(5);
   PinMap.set(p.lat, p.lon);
   const opts = { lat: p.lat, lon: p.lon, pilot: $('pic').value.trim(), missionId: $('mid').value.trim(), client: $('cli').value.trim(), flightDate: $('fdate').value || null, flightHour: $('fhour').value === '' ? 10 : +$('fhour').value };
