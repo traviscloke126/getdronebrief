@@ -3204,7 +3204,15 @@ async function findAddress(q) {
     try { const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json' } }); return r.ok ? await r.json() : null; }
     catch (e) { return null; } finally { clearTimeout(tm); }
   };
-  const c = await get('https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?benchmark=Public_AR_Current&format=json&address=' + encodeURIComponent(q));
+  // The Census geocoder doesn't allow direct browser requests (no CORS), but it does answer JSONP.
+  const jsonp = (url) => new Promise((res) => {
+    const cb = '__geo' + Date.now() + Math.floor(Math.random() * 1e6), sc = document.createElement('script');
+    const done = (v) => { clearTimeout(tm); try { delete window[cb]; } catch (e) { window[cb] = undefined; } sc.remove(); res(v); };
+    const tm = setTimeout(() => done(null), 9000);
+    window[cb] = (d) => done(d); sc.onerror = () => done(null);
+    sc.src = url + '&callback=' + cb; document.head.appendChild(sc);
+  });
+  const c = await jsonp('https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?benchmark=Public_AR_Current&format=jsonp&address=' + encodeURIComponent(q));
   const m = c && c.result && c.result.addressMatches && c.result.addressMatches[0];
   if (m && m.coordinates && isFinite(m.coordinates.y) && isFinite(m.coordinates.x))
     return { lat: +m.coordinates.y, lon: +m.coordinates.x, label: m.matchedAddress, src: 'census' };
