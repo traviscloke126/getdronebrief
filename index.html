@@ -851,6 +851,41 @@ body:not(.rec) .rec-only{display:none!important}
 .rectabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}
 body.rec.rulestab .tab-check{display:none!important}
 body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
+/* ---- flight risk check ---- */
+body.rec #risk{display:none!important}
+#risk h2{margin:0 0 2px;font-size:20px}
+#risk .rsec{margin:18px 0 0;padding:12px 0 0;border-top:2px solid var(--line)}
+#risk .rsec h3{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+#risk .rsec>p.note{margin:2px 0 6px}
+.rq{border:0;margin:12px 0 0;padding:0;min-width:0}
+.rq legend{font-weight:650;font-size:15px;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rtag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);letter-spacing:.02em}
+.rtag.auto{border-color:color-mix(in srgb,var(--gold) 60%,transparent);color:var(--gold)}
+.rtag.map{border-color:color-mix(in srgb,var(--warn) 60%,transparent);color:var(--warn)}
+.rtag.you{border-color:color-mix(in srgb,var(--ok) 60%,transparent);color:var(--ok)}
+.rwhy{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.ropts{display:grid;gap:6px;margin:7px 0 0}
+.ropts label{display:flex;align-items:center;gap:10px;margin:0;padding:9px 11px;border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:14px;cursor:pointer;background:var(--bg)}
+.ropts input{position:absolute;opacity:0;pointer-events:none}
+.ropts label.on,.ropts label:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,var(--card));box-shadow:inset 3px 0 0 var(--gold)}
+.ropts label:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.ropts .rt{flex:1}
+.ropts .rs{flex:none;min-width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:var(--ok)}
+.ropts .rs.s2{background:color-mix(in srgb,var(--ok) 55%,var(--warn))}.ropts .rs.s3,.ropts .rs.s4{background:var(--warn)}.ropts .rs.s5{background:var(--bad)}
+.ropts .rs.s0,.ropts .rs.sx{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.rban{border-radius:10px;padding:12px 14px;margin:12px 0 0;color:#fff;background:var(--navy)}
+.rban.go{background:#1d7a46}.rban.caution{background:#a5520a}.rban.nogo,.rban.stop{background:#b42318}
+.rban .rw{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rban .rw b{font-size:26px;letter-spacing:.04em}
+.rban .rw span{font-size:15px;font-weight:600;opacity:.95}
+.rban p{margin:6px 0 0;font-size:14px}
+.rban .rleft{opacity:.9;font-size:13px}
+.rrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px;margin:10px 0 0}
+.rrows div{border-radius:7px;padding:5px 7px;font-size:11.5px;line-height:1.25;background:rgba(255,255,255,.16)}
+.rrows div b{display:block;font-size:15px}
+.rrows div.hi{background:rgba(255,255,255,.34)}
+#risk .rfoot{margin:18px 0 0;padding:12px 0 0;border-top:2px solid var(--line)}
+.riskjump{margin:10px 0 0}
 #recRules h2{margin:0 0 4px;font-size:20px}
 #recRules h3{margin:16px 0 4px;font-size:16px}
 #recRules ul{margin:4px 0 0;padding-left:20px}
@@ -929,6 +964,7 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
       <button class="primary" id="dlSS">Download Site Survey</button>
       <button class="ghost" id="dlFRA">Download Risk Assessment</button>
     </div>
+    <p class="note riskjump"><a href="#risk" id="riskJump">Score this flight in the risk check</a>. Your answers and the score go into the Risk Assessment PDF.</p>
     <div class="dlhelp" id="dlHelp" hidden></div>
     <div class="ffreview" id="ffReview" hidden></div>
     <p class="note">Both PDFs stay fillable. Hazard rows are only marked Present when a map shows one; Clear is never pre-ticked. TFRs within 30 mi come from the FAA's public list at <a href="https://tfr.faa.gov/" target="_blank" rel="noopener">tfr.faa.gov</a>. NOTAMs are not checked here. This is a planning snapshot only: get LAANC authorization and an official TFR/NOTAM check from an FAA-approved app or 1800wxbrief.com before flight.</p>
@@ -936,6 +972,22 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
     </div>
   </div>
 
+  <div class="card pro-only" id="risk" hidden>
+    <h2>Flight risk check</h2>
+    <p class="note">Part 107 risk check for this pin. Conditions fill in from the brief, the map suggests the flight answers, and you tap the rest. Every answer and the score go into the Risk Assessment PDF. A planning aid only: the pilot in command makes the go / no-go call.</p>
+    <div id="riskBan" role="status" aria-live="polite"></div>
+    <div id="riskQs"></div>
+    <div class="rfoot">
+      <label for="riskPic">Pilot in command</label><input id="riskPic" type="text" autocomplete="name">
+      <div id="riskBan2"></div>
+      <div class="btns">
+        <button type="button" class="primary" id="dlFRA2">Download Risk Assessment</button>
+        <button type="button" class="ghost" id="riskClear">Clear my answers</button>
+      </div>
+      <div class="dlhelp" id="riskHelp" hidden></div>
+      <p class="note">Your answers stay on this device. Only your logged flight time is remembered for next time.</p>
+    </div>
+  </div>
   <div class="card pro-only" id="quote" hidden>
     <h2 class="qh">Price quote</h2>
     <p class="note">Pick a job type, then type in your own prices. Nothing is charged or sent from here. It makes a PDF you can send your customer.</p>
@@ -1221,7 +1273,13 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
       'nwr(around:1600,' + ll + ')[power=generator]["generator:source"=wind];' +
       ');out tags geom 400;' +
       'nwr(around:8000,' + ll + ')[aeroway~"^(aerodrome|airstrip)$"];' +
-      'out tags center 50;';
+      'out tags center 50;' +
+      // for the risk check: how built up the spot is, busy roads, rail and critical sites close by
+      'way(around:300,' + ll + ')[building];out count;' +
+      'way(around:200,' + ll + ')[highway~"^(motorway|trunk|primary|secondary|tertiary)$"];out tags geom 12;' +
+      'way(around:300,' + ll + ')[railway~"^(rail|light_rail)$"];out tags geom 6;' +
+      '(nwr(around:400,' + ll + ')[amenity~"^(school|hospital|college|university)$"];nwr(around:400,' + ll + ')[leisure=stadium];);out tags center 10;' +
+      '(nwr(around:800,' + ll + ')[power=plant];nwr(around:800,' + ll + ')[man_made~"^(wastewater_plant|water_works)$"];nwr(around:800,' + ll + ')[industrial~"^(refinery|oil|gas|chemical)$"];nwr(around:800,' + ll + ')[amenity=prison];);out tags center 10;';
   }
   // Is the pin inside a mapped military installation? Kept apart from the power-line query
   // because big base outlines can make that query slow, and is_in alone answers fast.
@@ -1621,7 +1679,7 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
             if (r.d < best.d) best = r;
           }
           const kv = t.voltage ? Math.round(+String(t.voltage).split(';')[0] / 1000) + ' kV ' : '';
-          lines.push({ d: best.d, label: kv + (t.power === 'line' ? 'power line' : 'distribution line') + ' ' + fmtDist(best.d) + ' ' + bearing(p, best.at) });
+          lines.push({ d: best.d, kind: t.power, label: kv + (t.power === 'line' ? 'power line' : 'distribution line') + ' ' + fmtDist(best.d) + ' ' + bearing(p, best.at) });
         } else if (t.power === 'substation') {
           const c = elCenter(e); if (c) interference.push({ d: distMi(p, c), label: 'substation ' + fmtDist(distMi(p, c)) + ' ' + bearing(p, c) });
         } else if (/tower|mast/.test(t.man_made || '') || (t.power === 'generator')) {
@@ -1758,6 +1816,42 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
       let e3 = wx.vis < 3 ? 5 : wx.vis < 5 ? 3 : 1;
       if (typeof wx.cig === 'number' && wx.cig < 900) e3 = 5;
       out.fra.FRA_E3_Raw = String(e3);
+    }
+
+    // --- facts for the flight risk check (answers are suggested from these; the pilot confirms) ---
+    {
+      const segD = (e) => { let b = 1e9; if (e.geometry) for (let i = 1; i < e.geometry.length; i++) { const r = distToSegMi(p, e.geometry[i - 1], e.geometry[i]); if (r.d < b) b = r.d; } return b; };
+      let buildings = null; const roads = [], rail = [], crowd = [], critical = [];
+      if (osm) {
+        for (const e of osm) {
+          const t = e.tags || {};
+          if (e.type === 'count') { buildings = +(t.ways || t.total || 0); continue; }
+          if (e.type === 'way' && t.highway && e.geometry) roads.push({ d: segD(e), label: (t.ref || t.name || t.highway + ' road') });
+          else if (e.type === 'way' && t.railway && e.geometry) rail.push({ d: segD(e), label: 'rail line' + (t.name ? ' (' + t.name + ')' : '') });
+          else if (/^(school|hospital|college|university)$/.test(t.amenity || '') || t.leisure === 'stadium') {
+            const c = elCenter(e); if (c) crowd.push({ d: distMi(p, c), label: (t.name || t.amenity || 'stadium') });
+          } else if (t.power === 'plant' || /^(wastewater_plant|water_works)$/.test(t.man_made || '') || t.industrial || t.amenity === 'prison') {
+            const c = elCenter(e); if (c) critical.push({ d: distMi(p, c), label: (t.name ? t.name + ' (' : '') + (t.power === 'plant' ? 'power plant' : t.amenity === 'prison' ? 'prison' : t.man_made ? t.man_made.replace('_', ' ') : t.industrial + ' plant') + (t.name ? ')' : '') });
+          }
+        }
+      }
+      const byD = (a, b) => a.d - b.d;
+      roads.sort(byD); rail.sort(byD); crowd.sort(byD); critical.sort(byD);
+      const infra = lines.filter((l) => l.kind === 'line').map((l) => ({ d: l.d, label: l.label.replace(/ [\d.]+ (mi|ft) [NSEW]+$/, '') }))
+        .concat(interference.map((i) => ({ d: i.d, label: i.label.replace(/ [\d.]+ (mi|ft) [NSEW]+$/, '') })))
+        .concat(rail, critical).sort(byD);
+      const near = obs.concat(structures.map((x) => ({ d: x.d, label: x.label.replace(/ [\d.]+ (mi|ft) [NSEW]+$/, '') })))
+        .concat(lines.filter((l) => l.kind !== 'line').map((l) => ({ d: l.d, label: 'distribution line' }))).sort(byD);
+      const tRisk = opts.flightDate ? zonedMs(opts.flightDate, opts.flightHour == null ? 10 : opts.flightHour, tz) : now;
+      out.riskFacts = {
+        t: tRisk, tz: tz, lat: p.lat, lon: p.lon, future: !!opts.flightDate,
+        airspace: asKnown ? { restricted: restrictions.length > 0, tfrNow: !!(tfr.ok && tfr.insideActive), tfrLater: !!(tfr.ok && tfr.insideLater), controlled: !!controlled, noLaanc: !!noLaanc, gridCeil: gridCeil, cls: out.airspaceClass, stripMi: strips.length ? strips[0].d : null, strip: strips.length ? strips[0].short : null } : null,
+        tfrOk: !!tfr.ok,
+        wind: wx && wx.w != null ? { kn: wx.w, gust: wx.gu != null ? wx.gu : null } : null,
+        vis: wx && wx.vis != null ? wx.vis : null, cig: wx ? wx.cig : undefined, sky: wx && wx.sky != null ? wx.sky : null, pop: wx && wx.pop != null ? wx.pop : null,
+        osmOk: !!osm, buildings: buildings, road: roads[0] || null, crowd: crowd[0] || null,
+        infra: infra[0] || null, near: near[0] || null, kpMax: kpMax
+      };
     }
 
     // --- notes ---
@@ -2028,6 +2122,227 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SiteBrief = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script>/* Flight risk check: questions, suggested answers from the brief, and the score.
+   The questions score the same 11 rows (P1 to X2) as the built-in Flight-Day Risk Assessment,
+   1 to 5 each, with that form's own levels. Browser: window.RiskCheck. Node: module.exports. */
+(function (root) {
+  'use strict';
+  const mph = (kn) => Math.round(kn * 1.15078);
+  const ROWS = {
+    P1: 'Alcohol and substances', P2: 'Fitness', P3: 'Currency and preparation', A1: 'Airframe and batteries', A2: 'Avionics and link',
+    E1: 'Airspace', E2: 'Wind', E3: 'Visibility and light', E4: 'Ground, people and obstacles', X1: 'Legal and paperwork', X2: 'Outside pressure'
+  };
+  // kind: auto = filled from the brief, map = suggested from the map, you = the pilot taps it
+  // an option score of null means "check on site": answered, but the row waits for the real score
+  const SECTIONS = [
+    { id: 'cond', title: 'Conditions', lead: 'Filled in from the brief for the time you picked. Tap another answer if what you see on site is different.' },
+    { id: 'flight', title: 'The flight', lead: 'People and nearby sites are suggested from the map. Tap to confirm or change them.' },
+    { id: 'aircraft', title: 'Aircraft', lead: 'Answer at the desk, or pick "Check on site" and finish these at the field.' },
+    { id: 'pilot', title: 'Pilot', lead: 'Quick taps about you today.' }
+  ];
+  const Q = [
+    { id: 'airspace', sec: 'cond', row: 'E1', kind: 'auto', q: 'Airspace', opts: [
+      [1, 'Class G, no airports or heliports close by'], [2, 'Class G, with an airstrip or heliport within 3 miles'],
+      [3, 'Controlled airspace, LAANC or FAA authorization needed'], [4, 'Controlled, no LAANC here, needs a DroneZone authorization'],
+      [5, 'Restricted or prohibited area, or a flight ban (TFR) in effect']] },
+    { id: 'light', sec: 'cond', row: 'E3', kind: 'auto', q: 'Time of day', opts: [
+      [1, 'Daylight'], [2, 'Low sun near sunrise or sunset (glare)'],
+      [3, 'Civil twilight: anti-collision light needed'], [4, 'Night: anti-collision light and night training needed']] },
+    { id: 'wind', sec: 'cond', row: 'E2', kind: 'auto', q: 'Wind', opts: [
+      [1, 'Light: 8 kn (9 mph) or less'], [2, '9 to 10 kn (10 to 12 mph)'], [3, '11 to 13 kn (13 to 15 mph)'],
+      [4, '14 to 15 kn (16 to 17 mph), or gusts up to 22 kn (25 mph)'], [5, 'Over 15 kn (17 mph), or gusts over 22 kn (25 mph)']] },
+    { id: 'vis', sec: 'cond', row: 'E3', kind: 'auto', q: 'Visibility and clouds', opts: [
+      [1, 'Clear: 5 miles or more, no low clouds'], [3, '3 to 5 miles, haze, or clouds 900 to 2,000 ft'],
+      [5, 'Under 3 miles, or clouds below 900 ft']] },
+    { id: 'rain', sec: 'cond', row: 'E3', kind: 'auto', q: 'Chance of rain or snow', opts: [
+      [1, 'Under 30%'], [2, '30% to 60%'], [4, 'Over 60%']] },
+    { id: 'people', sec: 'flight', row: 'E4', kind: 'map', q: 'People around the flight', opts: [
+      [1, 'Open area, no one around'], [2, 'A few homes or people, well away from the flight'],
+      [3, 'Homes, roads or workers near the flight area, managed with a perimeter'], [4, 'Busy area, or people or traffic right next to the flight lines'],
+      [5, 'People in the takeoff area or under the flight path']] },
+    { id: 'infra', sec: 'flight', row: 'E4', kind: 'map', q: 'Critical sites nearby', opts: [
+      [1, 'Nothing critical close by'], [2, 'Transmission lines, a substation, rail or a plant within 1/2 mile'],
+      [3, 'Flying right next to one (within about 300 ft)']] },
+    { id: 'obstacles', sec: 'flight', row: 'E4', kind: 'map', q: 'Obstacles on the flight path', opts: [
+      [1, 'Clear flight path'], [2, 'Some obstacles to plan around (trees, poles, towers, buildings)'], [3, 'Tight path close to obstacles']] },
+    { id: 'lz', sec: 'flight', row: 'E4', kind: 'you', q: 'Takeoff and landing spot', opts: [
+      [1, 'Picked, and you can keep it clear'], [3, 'Picked, but people or vehicles may pass through'], [4, 'Not picked yet']] },
+    { id: 'paper', sec: 'flight', row: 'X1', kind: 'map', q: 'Rules and permission', opts: [
+      [1, 'All in hand: certificate, registration, Remote ID, landowner OK and any LAANC'],
+      [3, 'Still getting LAANC or the landowner\'s OK before launch'],
+      [5, 'Needs a waiver or authorization you don\'t have, Remote ID isn\'t working, or your Part 107 training has lapsed']] },
+    { id: 'airframe', sec: 'aircraft', row: 'A1', kind: 'you', q: 'Airframe and batteries', opts: [
+      [1, 'Inspected, no damage, batteries good'], [3, 'Minor wear, or a battery near its limits'],
+      [5, 'Cracks, a damaged prop not replaced, or a swollen battery'], [null, 'Check on site']] },
+    { id: 'link', sec: 'aircraft', row: 'A2', kind: 'you', q: 'GPS, compass and link', opts: [
+      [1, 'Firmware current, compass and GPS good, return-to-home height set'], [3, 'A warning cleared, or some interference expected'],
+      [5, 'Error not cleared, weak GPS, or return-to-home not set'], [null, 'Check on site']] },
+    { id: 'hours', sec: 'pilot', row: 'P3', kind: 'you', remember: true, q: 'Your logged flight time', opts: [
+      [3, 'Under 10 hours'], [2, '10 to 50 hours'], [1, 'Over 50 hours']] },
+    { id: 'recent', sec: 'pilot', row: 'P3', kind: 'you', q: 'When you last flew this aircraft', opts: [
+      [1, 'Within the last 30 days'], [2, '31 to 60 days ago'], [3, 'Over 60 days ago, or first time with this aircraft']] },
+    { id: 'prep', sec: 'pilot', row: 'P3', kind: 'you', q: 'Flight plan and checklists', opts: [
+      [1, 'Plan loaded, checklists ready'], [3, 'Plan changed, or finishing it on site'], [5, 'No plan for this flight']] },
+    { id: 'health', sec: 'pilot', row: 'P2', kind: 'you', q: 'How you feel', opts: [
+      [1, 'Rested and well'], [3, 'One small thing: 5 to 6 hours of sleep, a mild cold or some stress'],
+      [5, 'Ill, under 5 hours of sleep, or on medicine that can make you drowsy']] },
+    { id: 'alcohol', sec: 'pilot', row: 'P1', kind: 'you', q: 'Alcohol', opts: [
+      [1, 'None in the last 24 hours'], [3, 'Last drink 8 to 24 hours ago, no effects'], [5, 'Within 8 hours, or any effects or impairing drugs']] },
+    { id: 'pressure', sec: 'pilot', row: 'X2', kind: 'you', q: 'Pressure to fly', opts: [
+      [1, 'None, time to do it right'], [3, 'Tight schedule, or a client pushing'], [5, 'Rushed, or asked to bend a rule']] },
+    { id: 'crew', sec: 'pilot', row: null, kind: 'you', q: 'Crew', opts: [
+      [0, 'Solo'], [0, 'With a visual observer'], [0, 'With a visual observer and a helper']] }
+  ];
+  const QI = {}; Q.forEach((q) => { QI[q.id] = q; });
+  const pick = (id, score) => QI[id].opts.findIndex((o) => o[0] === score);
+
+  // ---------- sun height (degrees above the horizon), NOAA-style approximation ----------
+  function sunElev(lat, lon, ms) {
+    const rad = Math.PI / 180, n = ms / 86400000 + 2440587.5 - 2451545.0;
+    const L = (280.460 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * rad;
+    const lam = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad, eps = (23.439 - 0.0000004 * n) * rad;
+    const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) / rad, dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+    const gmst = (18.697374558 + 24.06570982441908 * n) % 24;
+    const ha = ((gmst * 15 + lon - ra) % 360) * rad;
+    return Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(ha)) / rad;
+  }
+  // sunrise / sunset nearest the flight time (scans the 24 hours around it, 2-minute steps)
+  function sunTimes(lat, lon, ms) {
+    let rise = null, set = null, prev = sunElev(lat, lon, ms - 12 * 3600e3);
+    for (let t = ms - 12 * 3600e3 + 120e3; t <= ms + 12 * 3600e3; t += 120e3) {
+      const e = sunElev(lat, lon, t);
+      if (prev < -0.833 && e >= -0.833 && (rise == null || Math.abs(t - ms) < Math.abs(rise - ms))) rise = t;
+      if (prev >= -0.833 && e < -0.833 && (set == null || Math.abs(t - ms) < Math.abs(set - ms))) set = t;
+      prev = e;
+    }
+    return { rise: rise, set: set };
+  }
+  const clock = (ms, tz) => new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
+  const distTxt = (mi) => mi < 0.1 ? Math.round(mi * 5280 / 10) * 10 + ' ft' : mi.toFixed(mi < 1 ? 2 : 1) + ' mi';
+
+  // ---------- suggested answers from the brief: { id: { i: option index, why } } ----------
+  function suggest(f) {
+    const s = {};
+    if (!f) return s;
+    const a = f.airspace;
+    if (a) {
+      let v = 1, why = (a.cls || 'Class G') + ' at the pin';
+      if (a.restricted || a.tfrNow) { v = 5; why = a.restricted ? 'Special airspace at the pin' : 'A flight ban (TFR) covers the pin now'; }
+      else if (a.noLaanc) { v = 4; why += ', no LAANC grid (DroneZone)'; }
+      else if (a.controlled) { v = 3; why += a.gridCeil != null ? ', LAANC grid ' + a.gridCeil + ' ft' : ', LAANC needed'; }
+      else if (a.stripMi != null && a.stripMi <= 3) { v = 2; why += ', nearest field ' + a.strip; }
+      if (!f.tfrOk) why += '. TFR list didn\'t load, check it by hand';
+      else if (a.tfrLater && v < 5) why += '. A TFR covers the pin at other times';
+      s.airspace = { i: pick('airspace', v), why: why };
+    }
+    if (f.t != null && f.lat != null) {
+      const e = sunElev(f.lat, f.lon, f.t), st = sunTimes(f.lat, f.lon, f.t);
+      const v = e >= 6 ? 1 : e >= -0.833 ? 2 : e >= -6 ? 3 : 4;
+      const times = [st.rise ? 'sunrise ' + clock(st.rise, f.tz) : '', st.set ? 'sunset ' + clock(st.set, f.tz) : ''].filter(Boolean).join(', ');
+      s.light = { i: pick('light', v), why: 'Sun ' + Math.round(e) + '° ' + (e >= 0 ? 'up' : 'below the horizon') + ' at ' + clock(f.t, f.tz) + (times ? ' (' + times + ')' : '') };
+    }
+    if (f.wind) {
+      const w = f.wind.kn, gu = f.wind.gust || 0;
+      let v = w <= 8 ? 1 : w <= 10 ? 2 : w <= 13 ? 3 : w <= 15 ? 4 : 5;
+      if (gu > 22) v = 5; else if (gu > 15 && v < 4) v = 4;
+      s.wind = { i: pick('wind', v), why: Math.round(w) + ' kn (' + mph(w) + ' mph)' + (f.wind.gust != null ? ', gusts ' + Math.round(gu) + ' kn (' + mph(gu) + ' mph)' : '') + (f.future ? ' forecast' : '') };
+    }
+    if (f.vis != null || typeof f.cig === 'number') {
+      let v = 1; const bits = [];
+      if (f.vis != null) { if (f.vis < 3) v = 5; else if (f.vis < 5) v = 3; bits.push('visibility ' + (f.vis >= 10 ? '10+' : f.vis.toFixed(1)) + ' mi'); }
+      if (typeof f.cig === 'number') { if (f.cig < 900) v = 5; else if (f.cig < 2000 && v < 3) v = 3; bits.push('clouds ' + f.cig.toLocaleString('en-US') + ' ft'); }
+      else if (f.cig === 'none') bits.push('no low clouds reported');
+      else bits.push('cloud base not in the forecast, check it on the day');
+      s.vis = { i: pick('vis', v), why: bits.join(', ') };
+    }
+    if (f.pop != null) s.rain = { i: pick('rain', f.pop > 60 ? 4 : f.pop >= 30 ? 2 : 1), why: Math.round(f.pop) + '% chance in the forecast' };
+    if (f.osmOk) {
+      const b = f.buildings, r = f.road, c = f.crowd;
+      if (b != null || r || c) {
+        let v = b == null ? 1 : b <= 2 ? 1 : b <= 10 ? 2 : b <= 40 ? 3 : 4;
+        if (r && r.d <= 0.06 && v < 3) v = 3;
+        if (c && c.d <= 0.25) v = 4;
+        const bits = [b != null ? b + ' mapped building' + (b === 1 ? '' : 's') + ' within 1,000 ft' : ''];
+        if (r) bits.push(r.label + ' ' + distTxt(r.d) + ' away');
+        if (c) bits.push(c.label + ' ' + distTxt(c.d) + ' away');
+        s.people = { i: pick('people', v), why: bits.filter(Boolean).join(', ') + '. Maps miss people, so look on site' };
+      }
+      const n = f.infra;
+      s.infra = n && n.d <= 0.5 ? { i: pick('infra', n.d <= 0.06 ? 3 : 2), why: n.label + ' ' + distTxt(n.d) + ' away' }
+        : { i: pick('infra', 1), why: 'None mapped within 1/2 mile' };
+      s.obstacles = f.near && f.near.d <= 0.25 ? { i: pick('obstacles', 2), why: f.near.label + ' ' + distTxt(f.near.d) + ' away. Trees aren\'t mapped' }
+        : { i: pick('obstacles', 1), why: 'Nothing mapped within 1/4 mile. Trees aren\'t mapped, so look on site' };
+    }
+    if (a && (a.controlled || a.noLaanc)) s.paper = { i: pick('paper', 3), why: a.noLaanc ? 'This spot needs a DroneZone authorization' : 'This spot needs LAANC' + (a.gridCeil != null ? ' up to ' + a.gridCeil + ' ft' : '') };
+    if (f.kpMax != null && f.kpMax >= 5) s.link = { i: pick('link', 3), why: 'Space weather Kp ' + f.kpMax.toFixed(1) + ': GPS may be off' };
+    return s;
+  }
+
+  // ---------- score: answers = { id: option index } ----------
+  const LEVELS = {
+    go: { word: 'GO', tag: 'Low risk', text: 'Cleared for flight with your normal procedures.' },
+    caution: { word: 'CAUTION', tag: 'Moderate risk', text: 'Fly only with a visual observer and written mitigations. Watch the battery and wind the whole flight.' },
+    nogo: { word: 'NO-GO', tag: 'High risk', text: 'Stand down. Fly only if mitigations bring the total back to caution or go.' },
+    stop: { word: 'NO-GO', tag: 'Hard stop', text: 'A 5 grounds the flight, whatever the total. It clears only when that condition itself ends.' }
+  };
+  function score(answers) {
+    const rows = {}, left = [], pending = [];
+    Object.keys(ROWS).forEach((r) => { rows[r] = { score: null, done: true, why: [] }; });
+    for (const q of Q) {
+      const i = answers[q.id];
+      if (!q.row) { if (i == null) left.push(q.id); continue; }
+      const row = rows[q.row];
+      if (i == null || !q.opts[i]) { row.done = false; left.push(q.id); continue; }
+      const v = q.opts[i][0];
+      if (v == null) { row.done = false; pending.push(q.id); continue; }
+      if (row.score == null || v > row.score) row.score = v;
+      if (v >= 3) row.why.push(q.q + ': ' + q.opts[i][1]);
+    }
+    let total = 0, scored = 0; const stops = [];
+    Object.keys(rows).forEach((r) => { const x = rows[r]; if (x.score != null) { total += x.score; scored++; if (x.score >= 5) stops.push(r); } });
+    const complete = Object.keys(rows).every((r) => rows[r].done && rows[r].score != null);
+    const level = stops.length ? 'stop' : total >= 26 ? 'nogo' : total >= 16 ? 'caution' : 'go';
+    const crew = answers.crew != null ? answers.crew : null;
+    const solo = crew === 0;
+    return { rows: rows, total: total, scored: scored, complete: complete, left: left, pending: pending, stops: stops, level: level,
+      L: LEVELS[level], needsVO: level === 'caution' && solo, crew: crew };
+  }
+  // form boxes on the built-in Flight-Day Risk Assessment
+  function fraFields(sc) {
+    const f = {};
+    Object.keys(sc.rows).forEach((r) => { const x = sc.rows[r]; if (x.score != null && x.done) f['FRA_' + r + '_Raw'] = String(x.score); });
+    if (sc.complete) f.FRA_Total_Raw = String(sc.total);
+    return f;
+  }
+  // one line for the brief, and a page of every answer for the PDF
+  function summary(sc) {
+    if (!sc.scored) return null;
+    return (sc.complete ? '' : 'Not finished (' + (sc.left.length + sc.pending.length) + ' left). So far: ') + sc.L.word + ', ' + sc.L.tag.toLowerCase() +
+      ' (' + sc.total + ' points' + (sc.stops.length ? '; a 5 in ' + sc.stops.map((r) => ROWS[r].toLowerCase()).join(', ') : '') + ')';
+  }
+  function page(answers, src, meta) {
+    const sc = score(answers);
+    meta = meta || {};
+    const how = { auto: 'from the brief', map: 'suggested from the map', you: '' };
+    const lines = [['Answered', (meta.when || '') + (meta.pilot ? ', pilot in command ' + meta.pilot : ', pilot in command not entered')]];
+    if (meta.site) lines.push(['Site', meta.site]);
+    lines.push(['Reading', (sc.complete ? '' : 'Not finished: ' + (sc.left.length ? sc.left.length + ' not answered' : '') + (sc.left.length && sc.pending.length ? ', ' : '') + (sc.pending.length ? sc.pending.length + ' to check on site' : '') + '. So far: ') +
+      sc.L.word + ' (' + sc.L.tag + '), ' + sc.total + ' points. ' + sc.L.text + (sc.needsVO ? ' You marked this flight as solo.' : '')]);
+    if (sc.stops.length) lines.push(['Hard stop', sc.stops.map((r) => ROWS[r]).join(', ') + ' scored 5.']);
+    for (const s of SECTIONS) {
+      for (const q of Q.filter((x) => x.sec === s.id)) {
+        const i = answers[q.id], o = i != null ? q.opts[i] : null;
+        const tag = o ? (src[q.id] === 'you' && q.kind !== 'you' ? 'changed by the pilot' : how[src[q.id] || q.kind]) : '';
+        lines.push([s.title + ': ' + q.q, o ? o[1] + (o[0] == null ? '' : q.row ? ' (' + o[0] + ')' : '') + (tag ? '. ' + tag.charAt(0).toUpperCase() + tag.slice(1) : '') + (meta.why && meta.why[q.id] && src[q.id] !== 'you' ? ': ' + meta.why[q.id] : '') : 'Not answered']);
+      }
+    }
+    lines.push(['Scoring', 'Each answer scores 1 (low) to 5 (hard stop). Each row of the risk matrix takes its highest answer. Go 15 or less, caution 16 to 25, no-go 26 or more, and any single 5 is a no-go. The pilot in command makes the go / no-go decision.']);
+    return { header: 'RISK CHECK  |  Answers from Drone Brief  |  Planning aid only', title: 'Flight risk check: ' + sc.L.word + ', ' + sc.total + ' points' + (sc.complete ? '' : ' so far'), lines: lines };
+  }
+  const api = { ROWS, SECTIONS, Q, QI, LEVELS, sunElev, sunTimes, suggest, score, fraFields, summary, page };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RiskCheck = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script>/* Fill an AcroForm with pdf-lib, shrinking text to fit each box. Browser: window.fillSheet. Node: module.exports. */
 (function (root) {
   async function fillSheet(PDFLib, bytes, textMap, checkMap, extra) {
@@ -2118,7 +2433,7 @@ body:not(.rec) #recRules,body:not(.rulestab) #recRules{display:none!important}
     const clean = (t) => String(t).replace(/[^\x20-\x7E\u00B0]/g, '');
     const wrap = (t, f, s, w) => { const out = []; let cur = ''; for (const wd of clean(t).split(' ')) { const nx = cur ? cur + ' ' + wd : wd; if (f.widthOfTextAtSize(nx, s) > w && cur) { out.push(cur); cur = wd; } else cur = nx; } if (cur) out.push(cur); return out; };
     pg.drawRectangle({ x: 0, y: H - 36, width: W, height: 36, color: PDFLib.rgb(0.15, 0.2, 0.25) });
-    pg.drawText('SITE BRIEF  |  Desk check attached to the Site Survey  |  Planning aid only', { x: L, y: H - 23, size: 10, font: bold, color: PDFLib.rgb(1, 1, 1) });
+    pg.drawText(page.header || 'SITE BRIEF  |  Desk check attached to the Site Survey  |  Planning aid only', { x: L, y: H - 23, size: 10, font: bold, color: PDFLib.rgb(1, 1, 1) });
     for (const ln of wrap(page.title, bold, 14, maxW)) { pg.drawText(ln, { x: L, y: y, size: 14, font: bold, color: PDFLib.rgb(0.11, 0.15, 0.25) }); y -= 18; }
     y -= 6;
     for (const [label, text] of page.lines) {
@@ -3263,7 +3578,7 @@ $('go').onclick = async () => {
   $('loc').value = p.lat.toFixed(5) + ', ' + p.lon.toFixed(5);
   PinMap.set(p.lat, p.lon);
   const opts = { lat: p.lat, lon: p.lon, pilot: $('pic').value.trim(), missionId: $('mid').value.trim(), client: $('cli').value.trim(), flightDate: $('fdate').value || null, flightHour: $('fhour').value === '' ? 10 : +$('fhour').value };
-  $('go').disabled = true; $('result').hidden = true;
+  $('go').disabled = true; $('result').hidden = true; Risk.hide();
   window.__checksDone = false; retryNote = null;
   const st = {}; Object.keys(LABELS).forEach((k) => { if (k !== 'metar' || !opts.flightDate) st[k] = 'wait'; }); setStatus(st); window.__lastChecks = st;
   try {
@@ -3292,6 +3607,7 @@ function showBrief(data, opts, p) {
   renderRec();
   wireRetry();
   Quote.refresh();
+  Risk.refresh();
 }
 
 // ---- Quiet automatic retries ----
@@ -3604,6 +3920,108 @@ const OwnForm = (() => {
   return { describe, fill, review };
 })();
 
+// ---- flight risk check (screen side) ----
+const Risk = (() => {
+  const R = window.RiskCheck, st = { ans: {}, src: {}, why: {}, pin: null, when: null };
+  const KEEP = 'dsb.risk.hours';
+  try { const h = localStorage.getItem(KEEP); if (h != null && R.QI.hours.opts[+h]) { st.ans.hours = +h; st.src.hours = 'you'; } } catch (e) {}
+  const TAG = { auto: 'From the brief', map: 'Suggested from the map', you: 'Your answer', changed: 'Changed by you' };
+  const tagOf = (q) => st.ans[q.id] == null ? '' : st.src[q.id] === 'you' ? (q.kind === 'you' ? '' : 'changed') : q.kind;
+  function sc() { return R.score(st.ans); }
+  function qHtml(q) {
+    const tg = tagOf(q), why = st.src[q.id] !== 'you' && st.why[q.id] ? st.why[q.id] : (q.kind !== 'you' && st.ans[q.id] == null ? (q.kind === 'auto' ? 'Not in the brief this time. Pick one yourself.' : 'Nothing mapped to suggest. Pick one yourself.') : '');
+    return '<fieldset class="rq" data-q="' + q.id + '"><legend>' + esc(q.q) + (tg ? ' <span class="rtag ' + (tg === 'changed' ? 'you' : tg) + '">' + TAG[tg] + '</span>' : '') + '</legend>' +
+      (why ? '<p class="rwhy">' + esc(why) + '</p>' : '') + '<div class="ropts">' +
+      q.opts.map((o, i) => '<label' + (st.ans[q.id] === i ? ' class="on"' : '') + '><input type="radio" name="rq_' + q.id + '" value="' + i + '"' + (st.ans[q.id] === i ? ' checked' : '') + '><span class="rt">' + esc(o[1]) + '</span>' +
+        (q.row ? '<span class="rs ' + (o[0] == null ? 'sx' : 's' + o[0]) + '" aria-label="' + (o[0] == null ? 'scored on site' : 'score ' + o[0]) + '">' + (o[0] == null ? '?' : o[0]) + '</span>' : '') + '</label>').join('') +
+      '</div></fieldset>';
+  }
+  function banner(s, small) {
+    if (!s.scored) return '<div class="rban"><div class="rw"><b>Not scored yet</b></div><p>Answer the questions below to see the reading.</p></div>';
+    const left = s.left.length + s.pending.length;
+    let h = '<div class="rban ' + s.level + '"><div class="rw"><b>' + (s.complete ? '' : 'So far: ') + s.L.word + '</b><span>' + esc(s.L.tag) + ', ' + s.total + ' points</span></div>';
+    if (!small) {
+      h += '<p>' + esc(s.L.text) + (s.needsVO ? ' You marked this flight as solo.' : '') + '</p>';
+      if (s.stops.length) h += '<p><b>A 5 in ' + esc(s.stops.map((r) => R.ROWS[r].toLowerCase()).join(', ')) + '.</b></p>';
+      h += '<div class="rrows">' + Object.keys(R.ROWS).map((r) => { const x = s.rows[r]; return '<div' + (x.score >= 3 ? ' class="hi"' : '') + '><b>' + (x.score == null ? '-' : x.score) + '</b>' + esc(R.ROWS[r]) + '</div>'; }).join('') + '</div>';
+    }
+    if (left) h += '<p class="rleft">' + (s.left.length ? s.left.length + ' question' + (s.left.length === 1 ? '' : 's') + ' left' : '') + (s.left.length && s.pending.length ? ', ' : '') + (s.pending.length ? s.pending.length + ' to check on site' : '') + '.</p>';
+    else h += '<p class="rleft">Go 15 or less, caution 16 to 25, no-go 26 or more. Any single 5 is a no-go.</p>';
+    return h + '</div>';
+  }
+  function paint() {
+    const s = sc();
+    $('riskBan').innerHTML = banner(s, false);
+    $('riskBan2').innerHTML = banner(s, true);
+  }
+  function draw() {
+    $('riskQs').innerHTML = R.SECTIONS.map((sec) => '<div class="rsec"><h3>' + esc(sec.title) + '</h3><p class="note">' + esc(sec.lead) + '</p>' +
+      R.Q.filter((q) => q.sec === sec.id).map(qHtml).join('') + '</div>').join('');
+    paint();
+  }
+  $('riskQs').addEventListener('change', (e) => {
+    const inp = e.target; if (!inp || !/^rq_/.test(inp.name)) return;
+    const id = inp.name.slice(3), q = R.QI[id];
+    st.ans[id] = +inp.value; st.src[id] = 'you'; st.when = Date.now();
+    if (q.remember) { try { localStorage.setItem(KEEP, String(st.ans[id])); } catch (er) {} }
+    const fs = inp.closest('fieldset'); if (fs) fs.outerHTML = qHtml(q);
+    paint();
+  });
+  function refresh() {
+    if (!last) return;
+    const f = last.riskFacts || {}, key = f.lat != null ? f.lat.toFixed(5) + ',' + f.lon.toFixed(5) : null;
+    const moved = key !== st.pin; st.pin = key;
+    const sug = R.suggest(f);
+    for (const q of R.Q) {
+      if (moved && q.sec === 'flight' && q.kind === 'you') { delete st.ans[q.id]; delete st.src[q.id]; }
+      if (q.kind === 'you') continue;
+      if (st.src[q.id] === 'you' && !moved) continue;
+      if (sug[q.id]) { st.ans[q.id] = sug[q.id].i; st.src[q.id] = q.kind; st.why[q.id] = sug[q.id].why; }
+      else { delete st.ans[q.id]; delete st.src[q.id]; delete st.why[q.id]; }
+    }
+    $('riskPic').value = $('pic').value;
+    $('risk').hidden = false;
+    draw();
+  }
+  function meta() {
+    const f = (last && last.riskFacts) || {}, tz = f.tz || 'America/Chicago';
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'numeric', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+    const flight = f.t != null ? new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'numeric', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(f.t)) : '';
+    return { when: fmt.format(new Date(st.when || Date.now())) + (flight ? ' for a flight at ' + flight : ''), pilot: $('pic').value.trim(),
+      site: f.lat != null ? f.lat.toFixed(5) + ', ' + f.lon.toFixed(5) + (last.near ? ' (' + last.near + ')' : '') : '', why: st.why };
+  }
+  const has = () => sc().scored > 0;
+  return {
+    refresh, has,
+    hide() { $('risk').hidden = true; },
+    fields() { return has() ? R.fraFields(sc()) : {}; },
+    summary() { return has() ? R.summary(sc()) : null; },
+    short() { const s = sc(); return s.L.word + ', ' + s.total + ' pts' + (s.complete ? '' : ' so far'); },
+    page() { return R.page(st.ans, st.src, meta()); },
+    clear() {
+      for (const q of R.Q) if (q.kind === 'you' && !q.remember) { delete st.ans[q.id]; delete st.src[q.id]; }
+      for (const q of R.Q) if (q.kind !== 'you' && st.src[q.id] === 'you') delete st.src[q.id];
+      st.pin = null; st.when = null; refresh();
+    }
+  };
+})();
+$('riskPic').addEventListener('input', () => { $('pic').value = $('riskPic').value; });
+$('pic').addEventListener('input', () => { $('riskPic').value = $('pic').value; });
+$('riskClear').onclick = () => Risk.clear();
+$('riskJump').onclick = (e) => { e.preventDefault(); $('risk').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+// risk answers on the Flight-Day Risk Assessment: matrix scores, a line in the notes, and a page of every answer
+function fraText() {
+  const t = Object.assign({}, last.fra, Risk.fields());
+  const sm = Risk.summary(), pic = $('pic').value.trim();
+  if (pic) t.FRA_Pilot = pic;
+  if (sm) { const k = Risk.short(); t.FRA_Notes = (last.fra.FRA_Notes ? last.fra.FRA_Notes + ' ' : '') + 'Risk check ' + k + '; every answer on the last page.'; }
+  return t;
+}
+const FRA_EXTRA = () => (Risk.has() ? { page: Risk.page() } : {});
+function ssPage() {
+  const sm = Risk.summary();
+  return sm ? Object.assign({}, last.page, { lines: last.page.lines.concat([['Risk check', sm + '. Every answer is in the Risk Assessment PDF.']]) }) : last.page;
+}
 // values from the brief, by meaning, for the pilot's own forms
 function briefValues() {
   const L = last || {}, t = L.text || {}, f = L.fra || {}, wx = L.wx || {};
@@ -3645,26 +4063,27 @@ function briefChecks() {
   const c = (last && last.check) || {};
   return { power: !!c.SS_OverheadUtilities_Present, obstacles: !!c.SS_VerticalObstacles_Present, structures: !!c.SS_Structures_Present, interference: !!c.SS_InterferenceSources_Present };
 }
-const SS_EXTRA = () => ({ page: last.page, mapLink: { url: last.mapUrl, field: 'SS_Coordinates', label: 'Map' }, overflow: { SS_OverheadUtilities_Notes: 'SS_OverheadUtilities_Notes_2', SS_VerticalObstacles_Notes: 'SS_VerticalObstacles_Notes_2', SS_Structures_Notes: 'SS_Structures_Notes_2', SS_People_Notes: 'SS_People_Notes_2', SS_InterferenceSources_Notes: 'SS_InterferenceSources_Notes_2', SS_NearbyAirports: 'SS_NearbyAirports_2' } });
+const SS_EXTRA = () => ({ page: ssPage(), mapLink: { url: last.mapUrl, field: 'SS_Coordinates', label: 'Map' }, overflow: { SS_OverheadUtilities_Notes: 'SS_OverheadUtilities_Notes_2', SS_VerticalObstacles_Notes: 'SS_VerticalObstacles_Notes_2', SS_Structures_Notes: 'SS_Structures_Notes_2', SS_People_Notes: 'SS_People_Notes_2', SS_InterferenceSources_Notes: 'SS_InterferenceSources_Notes_2', SS_NearbyAirports: 'SS_NearbyAirports_2' } });
 
-async function download(kind) {
+async function download(kind, help) {
+  help = help || $('dlHelp');
   if (!last) return;
   const isSS = kind === 'ss';
   const name = (isSS ? 'Site_Survey_' : 'Risk_Assessment_') + lastName + '.pdf';
-  $('dlHelp').hidden = true;
+  help.hidden = true;
   if (tpl[kind]) {
     // the pilot's own form: fill by meaning, then let them check it before it saves
     const bytes = tpl[kind];
     await OwnForm.review($('ffReview'), {
-      name: name, help: $('dlHelp'),
+      name: name, help: help,
       run: (skip) => OwnForm.fill(bytes, briefValues(), briefChecks(), { skip: skip, allowText: true,
-        builtin: { text: isSS ? last.text : last.fra, check: isSS ? last.check : last.fraCheck }, extra: isSS ? SS_EXTRA() : {} })
+        builtin: { text: isSS ? last.text : fraText(), check: isSS ? last.check : last.fraCheck }, extra: isSS ? SS_EXTRA() : FRA_EXTRA() })
     });
     return;
   }
   $('ffReview').hidden = true;
-  const r = await fillSheet(PDFLib, b64(TPL[kind]), isSS ? last.text : last.fra, isSS ? last.check : last.fraCheck, isSS ? SS_EXTRA() : {});
-  await deliverPdf(r.bytes, name, $('dlHelp'));
+  const r = await fillSheet(PDFLib, b64(TPL[kind]), isSS ? last.text : fraText(), isSS ? last.check : last.fraCheck, isSS ? SS_EXTRA() : FRA_EXTRA());
+  await deliverPdf(r.bytes, name, help);
 }
 // save a finished PDF: in-app browsers get help to open the real browser, iPhone home-screen apps get the share sheet
 async function deliverPdf(bytes, name, help) {
@@ -3689,6 +4108,7 @@ async function deliverPdf(bytes, name, help) {
 }
 $('dlSS').onclick = () => download('ss').catch((e) => alert('Could not fill the sheet: ' + e.message));
 $('dlFRA').onclick = () => download('fra').catch((e) => alert('Could not fill the sheet: ' + e.message));
+$('dlFRA2').onclick = () => download('fra', $('riskHelp')).then(() => { if (tpl.fra) $('ffReview').scrollIntoView({ behavior: 'smooth', block: 'start' }); }).catch((e) => alert('Could not fill the sheet: ' + e.message));
 
 // loading an own form: say right away what was found in it, or why it won't work
 async function loadOwnForm(input, onDone) {
