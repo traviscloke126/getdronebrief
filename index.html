@@ -2238,7 +2238,7 @@ body.rec #risk{display:none!important}
     if (f.t != null && f.lat != null) {
       const e = sunElev(f.lat, f.lon, f.t), st = sunTimes(f.lat, f.lon, f.t);
       const v = e >= 6 ? 1 : e >= -0.833 ? 2 : e >= -6 ? 3 : 4;
-      const times = [st.rise ? 'sunrise ' + clock(st.rise, f.tz) : '', st.set ? 'sunset ' + clock(st.set, f.tz) : ''].filter(Boolean).join(', ');
+      const times = [st.rise ? 'sunrise about ' + clock(st.rise, f.tz) : '', st.set ? 'sunset about ' + clock(st.set, f.tz) : ''].filter(Boolean).join(', ');
       s.light = { i: pick('light', v), why: 'Sun ' + Math.round(e) + '° ' + (e >= 0 ? 'up' : 'below the horizon') + ' at ' + clock(f.t, f.tz) + (times ? ' (' + times + ')' : '') };
     }
     if (f.wind) {
@@ -3929,7 +3929,7 @@ const Risk = (() => {
   const tagOf = (q) => st.ans[q.id] == null ? '' : st.src[q.id] === 'you' ? (q.kind === 'you' ? '' : 'changed') : q.kind;
   function sc() { return R.score(st.ans); }
   function qHtml(q) {
-    const tg = tagOf(q), why = st.src[q.id] !== 'you' && st.why[q.id] ? st.why[q.id] : (q.kind !== 'you' && st.ans[q.id] == null ? (q.kind === 'auto' ? 'Not in the brief this time. Pick one yourself.' : 'Nothing mapped to suggest. Pick one yourself.') : '');
+    const tg = tagOf(q), why = st.src[q.id] !== 'you' && st.why[q.id] ? st.why[q.id] : (q.kind !== 'you' && st.ans[q.id] == null ? (q.id === 'vis' ? 'The forecast has no visibility for that time. Pick one yourself, and check it on the day.' : q.kind === 'auto' ? 'Not in the brief this time. Pick one yourself.' : q.id === 'paper' ? 'Your certificate, registration, Remote ID and the landowner\'s OK: pick one yourself.' : 'Nothing mapped to suggest. Pick one yourself.') : '');
     return '<fieldset class="rq" data-q="' + q.id + '"><legend>' + esc(q.q) + (tg ? ' <span class="rtag ' + (tg === 'changed' ? 'you' : tg) + '">' + TAG[tg] + '</span>' : '') + '</legend>' +
       (why ? '<p class="rwhy">' + esc(why) + '</p>' : '') + '<div class="ropts">' +
       q.opts.map((o, i) => '<label' + (st.ans[q.id] === i ? ' class="on"' : '') + '><input type="radio" name="rq_' + q.id + '" value="' + i + '"' + (st.ans[q.id] === i ? ' checked' : '') + '><span class="rt">' + esc(o[1]) + '</span>' +
