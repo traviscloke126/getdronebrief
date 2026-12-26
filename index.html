@@ -2330,10 +2330,11 @@ body.rec #risk{display:none!important}
       sc.L.word + ' (' + sc.L.tag + '), ' + sc.total + ' points. ' + sc.L.text + (sc.needsVO ? ' You marked this flight as solo.' : '')]);
     if (sc.stops.length) lines.push(['Hard stop', sc.stops.map((r) => ROWS[r]).join(', ') + ' scored 5.']);
     for (const s of SECTIONS) {
+      lines.push([s.title.toUpperCase(), '']);
       for (const q of Q.filter((x) => x.sec === s.id)) {
         const i = answers[q.id], o = i != null ? q.opts[i] : null;
-        const tag = o ? (src[q.id] === 'you' && q.kind !== 'you' ? 'changed by the pilot' : how[src[q.id] || q.kind]) : '';
-        lines.push([s.title + ': ' + q.q, o ? o[1] + (o[0] == null ? '' : q.row ? ' (' + o[0] + ')' : '') + (tag ? '. ' + tag.charAt(0).toUpperCase() + tag.slice(1) : '') + (meta.why && meta.why[q.id] && src[q.id] !== 'you' ? ': ' + meta.why[q.id] : '') : 'Not answered']);
+        const tag = o ? (src[q.id] === 'you' ? (q.kind !== 'you' && meta.why && meta.why[q.id] ? 'changed by the pilot' : '') : how[src[q.id] || q.kind]) : '';
+        lines.push([q.q, o ? o[1] + (o[0] == null ? '' : q.row ? ' (' + o[0] + ')' : '') + (tag ? '. ' + tag.charAt(0).toUpperCase() + tag.slice(1) : '') + (meta.why && meta.why[q.id] && src[q.id] !== 'you' ? ': ' + meta.why[q.id] : '') : 'Not answered']);
       }
     }
     lines.push(['Scoring', 'Each answer scores 1 (low) to 5 (hard stop). Each row of the risk matrix takes its highest answer. Go 15 or less, caution 16 to 25, no-go 26 or more, and any single 5 is a no-go. The pilot in command makes the go / no-go decision.']);
@@ -2437,16 +2438,16 @@ body.rec #risk{display:none!important}
     for (const ln of wrap(page.title, bold, 14, maxW)) { pg.drawText(ln, { x: L, y: y, size: 14, font: bold, color: PDFLib.rgb(0.11, 0.15, 0.25) }); y -= 18; }
     y -= 6;
     for (const [label, text] of page.lines) {
-      const body = wrap(text, font, 9.5, maxW - 130);
-      if (y - body.length * 12.5 < 50) { pg = doc.addPage([W, H]); y = H - 60; }
-      pg.drawText(clean(label), { x: L, y: y, size: 9.5, font: bold });
+      const body = wrap(text, font, 9.5, maxW - 130), lab = wrap(label, bold, 9.5, 122);
+      const rows = Math.max(body.length, lab.length);
+      if (y - rows * 12.5 < 50) { pg = doc.addPage([W, H]); y = H - 60; }
+      lab.forEach((t, i) => pg.drawText(t, { x: L, y: y - i * 12.5, size: 9.5, font: bold }));
       const isLink = mapLink && mapLink.url === text;
-      for (const b of body) {
-        if (isLink) drawLinkText(PDFLib, doc, pg, font, b, L + 130, y, 9.5, mapLink.url);
-        else pg.drawText(b, { x: L + 130, y: y, size: 9.5, font: font });
-        y -= 12.5;
-      }
-      y -= 6;
+      body.forEach((t, i) => {
+        if (isLink) drawLinkText(PDFLib, doc, pg, font, t, L + 130, y - i * 12.5, 9.5, mapLink.url);
+        else pg.drawText(t, { x: L + 130, y: y - i * 12.5, size: 9.5, font: font });
+      });
+      y -= rows * 12.5 + 6;
     }
   }
   fillSheet.addBriefPage = addBriefPage;
@@ -3926,7 +3927,7 @@ const Risk = (() => {
   const KEEP = 'dsb.risk.hours';
   try { const h = localStorage.getItem(KEEP); if (h != null && R.QI.hours.opts[+h]) { st.ans.hours = +h; st.src.hours = 'you'; } } catch (e) {}
   const TAG = { auto: 'From the brief', map: 'Suggested from the map', you: 'Your answer', changed: 'Changed by you' };
-  const tagOf = (q) => st.ans[q.id] == null ? '' : st.src[q.id] === 'you' ? (q.kind === 'you' ? '' : 'changed') : q.kind;
+  const tagOf = (q) => st.ans[q.id] == null ? '' : st.src[q.id] === 'you' ? (q.kind !== 'you' && st.why[q.id] ? 'changed' : '') : q.kind;
   function sc() { return R.score(st.ans); }
   function qHtml(q) {
     const tg = tagOf(q), why = st.src[q.id] !== 'you' && st.why[q.id] ? st.why[q.id] : (q.kind !== 'you' && st.ans[q.id] == null ? (q.id === 'vis' ? 'The forecast has no visibility for that time. Pick one yourself, and check it on the day.' : q.kind === 'auto' ? 'Not in the brief this time. Pick one yourself.' : q.id === 'paper' ? 'Your certificate, registration, Remote ID and the landowner\'s OK: pick one yourself.' : 'Nothing mapped to suggest. Pick one yourself.') : '');
