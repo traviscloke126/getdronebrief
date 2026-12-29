@@ -757,6 +757,11 @@ a{color:inherit}
 .laanc .btns{margin-top:10px}
 .laanc .btns a,.laanc .btns button{display:inline-block;text-decoration:none;padding:9px 14px;font-size:14px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:transparent;line-height:1.3}
 .laanc .btns a.go{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+.laanc-auth{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.laanc-auth .row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:6px}
+.laanc-auth label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.laanc-auth input,.laanc-auth select{width:100%;box-sizing:border-box}
+@media (max-width:520px){.laanc-auth .row3{grid-template-columns:1fr 1fr}.laanc-auth .row3>div:first-child{grid-column:1/-1}}
 .laanc .fine{font-size:12px;color:var(--muted);margin:8px 0 0}
 #locMsg{border-left:4px solid var(--warn);padding:8px 10px;margin:10px 0 0;background:color-mix(in srgb,var(--warn) 10%,transparent);font-size:14px}
 #locMsg p{margin:0}
@@ -957,6 +962,16 @@ body.rec #risk{display:none!important}
       <div class="laanc-head"><b id="laancTitle">Request LAANC</b><span id="laancCeil"></span></div>
       <p class="note" id="laancNote"></p>
       <div class="btns" id="laancBtns"></div>
+      <div class="laanc-auth" id="laancAuth">
+        <b>Got the approval?</b>
+        <p class="note" id="laAuthNote">Type it in from your LAANC app and it prints on the brief and the Risk Assessment. Optional, and it stays on this device.</p>
+        <div class="row3">
+          <div><label for="laId" id="laIdLabel">LAANC authorization ID</label><input id="laId" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"></div>
+          <div><label for="laAlt">Approved max altitude (ft AGL)</label><input id="laAlt" type="number" inputmode="numeric" min="0" max="400" step="1"></div>
+          <div><label for="laSt">Status</label><select id="laSt"><option value="">Not set</option><option>Approved</option><option>Pending</option></select></div>
+        </div>
+        <p class="note" id="laAltWarn" hidden></p>
+      </div>
       <p class="fine">Planning check only, not an FAA authorization. Get FAA approval before you fly.</p>
     </div>
     <table id="brief"></table>
@@ -3731,6 +3746,14 @@ function showLaanc(l, p) {
   }
   $('laancTitle').textContent = title;
   $('laancCeil').textContent = ceil;
+  const auth = $('laancAuth'), dz = l.mode === 'dronezone';
+  auth.hidden = l.mode === 'unknown';
+  if (auth.dataset.pin !== coords) { $('laId').value = ''; $('laAlt').value = ''; $('laSt').value = ''; auth.dataset.pin = coords; }
+  auth.dataset.ceil = l.mode === 'laanc' && l.ceil != null ? l.ceil : '';
+  $('laIdLabel').textContent = dz ? 'DroneZone authorization number' : 'LAANC authorization ID';
+  $('laAuthNote').textContent = dz ? 'Type it in from your DroneZone approval and it prints on the brief and the Risk Assessment. Optional, and it stays on this device.'
+    : 'Type it in from your LAANC app and it prints on the brief and the Risk Assessment. Optional, and it stays on this device.';
+  laAltCheck();
   $('laancNote').textContent = note;
   $('laancBtns').innerHTML = btns + '<button type="button" id="copyCoords">Copy coordinates</button>';
   const cb = $('copyCoords');
@@ -3739,6 +3762,39 @@ function showLaanc(l, p) {
     clearTimeout(cb._t); cb._t = setTimeout(() => { cb.textContent = 'Copy coordinates'; }, 2500);
   });
   box.hidden = false;
+}
+// the pilot's own LAANC or DroneZone approval, typed in after the app approves it
+function laAuth() {
+  const box = $('laancAuth');
+  if (!box || box.hidden || $('laancAuth').closest('[hidden]')) return null;
+  const id = $('laId').value.trim().replace(/\s+/g, ' '), a = $('laAlt').value.trim(), st = $('laSt').value;
+  const alt = a !== '' && isFinite(+a) ? Math.round(+a) : null;
+  return { id: id, alt: alt, st: st, any: !!(id || alt != null || st), dz: $('laIdLabel').textContent.indexOf('DroneZone') === 0 };
+}
+function laAltCheck() {
+  const w = $('laAltWarn'), a = $('laAlt').value.trim(), ceil = $('laancAuth').dataset.ceil;
+  let msg = '';
+  if (a !== '' && +a > 400) msg = 'Part 107 tops out at 400 ft AGL unless you are near a structure. Check the number in your approval.';
+  else if (a !== '' && ceil !== '' && +a > +ceil) msg = 'That is above the ' + ceil + ' ft grid here. Higher needs a further-coordination request, so check the number in your approval.';
+  w.textContent = msg; w.hidden = !msg;
+}
+['laId', 'laAlt', 'laSt'].forEach((id) => $(id).addEventListener('input', laAltCheck));
+$('laSt').addEventListener('change', laAltCheck);
+// short form for the risk sheet's small LAANC box
+function laShort(a) {
+  return [a.st, a.id ? (a.dz ? 'DZ ' : '#') + a.id : '', a.alt != null ? a.alt + ' ft' : ''].filter(Boolean).join(', ');
+}
+// full line for the brief page; blanks to fill by hand when empty
+function laLine(a) {
+  const blank = '____________';
+  return (a.dz ? 'DroneZone authorization ' : 'Authorization ID ') + (a.id || blank) + '   Approved max ' + (a.alt != null ? a.alt + ' ft AGL' : '______ ft AGL') +
+    '   Status ' + (a.st || 'Approved / Pending (circle one)') + (a.any ? '. Typed in by the pilot from their approval.' : '');
+}
+function withAuth(pg) {
+  const a = laAuth(); if (!a) return pg;
+  const lines = pg.lines.slice(), i = lines.findIndex((l) => l[0] === 'In plain English');
+  lines.splice(i >= 0 ? i + 1 : lines.length, 0, [a.dz ? 'DroneZone approval' : 'LAANC approval', laLine(a)]);
+  return Object.assign({}, pg, { lines: lines });
 }
 async function copyText(t) {
   try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch (e) {}
@@ -4016,13 +4072,14 @@ function fraText() {
   const t = Object.assign({}, last.fra, Risk.fields());
   const sm = Risk.summary(), pic = $('pic').value.trim();
   if (pic) t.FRA_Pilot = pic;
+  const la = laAuth(); if (la && la.any) t.FRA_LaancAuth = laShort(la);
   if (sm) { const k = Risk.short(); t.FRA_Notes = (last.fra.FRA_Notes ? last.fra.FRA_Notes + ' ' : '') + 'Risk check ' + k + '; every answer on the last page.'; }
   return t;
 }
 const FRA_EXTRA = () => (Risk.has() ? { page: Risk.page() } : {});
 function ssPage() {
-  const sm = Risk.summary();
-  return sm ? Object.assign({}, last.page, { lines: last.page.lines.concat([['Risk check', sm + '. Every answer is in the Risk Assessment PDF.']]) }) : last.page;
+  const sm = Risk.summary(), pg = withAuth(last.page);
+  return sm ? Object.assign({}, pg, { lines: pg.lines.concat([['Risk check', sm + '. Every answer is in the Risk Assessment PDF.']]) }) : pg;
 }
 // values from the brief, by meaning, for the pilot's own forms
 function briefValues() {
@@ -4041,7 +4098,7 @@ function briefValues() {
     location: L.near ? { text: L.near, short: town ? 'Near ' + town : L.near } : V(L.county),
     airspace_class: V(L.airspaceClass),
     airspace_plain: L.airspacePlain ? { text: L.airspacePlain, short: (L.airspaceClass || '') + (L.noLaanc ? ': no LAANC, DroneZone' : L.laanc && L.laanc.mode === 'laanc' ? ': LAANC' + (L.gridCeil != null ? ' to ' + L.gridCeil + ' ft' : '') : ': no LAANC below 400 ft') } : undefined,
-    laanc_status: V(f.FRA_LaancAuth),
+    laanc_status: V((laAuth() && laAuth().any) ? laShort(laAuth()) : f.FRA_LaancAuth),
     grid_ceiling: L.noLaanc ? V('0 ft grid: DroneZone needed', 0) : ceil != null ? V(ceil + ' ft' + (L.airspaceClass === 'Class G' ? ' AGL (Part 107)' : ' (LAANC grid)'), ceil) : undefined,
     airports: V(t.SS_NearbyAirports), tfr: V(L.tfr && L.tfr.ok ? L.tfr.line : null),
     power: V(t.SS_OverheadUtilities_Notes), obstacles: V(t.SS_VerticalObstacles_Notes),
